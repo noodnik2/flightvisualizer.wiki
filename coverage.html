@@ -67,15 +67,15 @@
 				
 				<option value="file5">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (0.0%)</option>
 				
-				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (90.9%)</option>
+				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (84.0%)</option>
 				
-				<option value="file7">github.com/noodnik2/flightvisualizer/pkg/aeroapi/api.go (79.5%)</option>
+				<option value="file7">github.com/noodnik2/flightvisualizer/pkg/aeroapi/api.go (78.0%)</option>
 				
-				<option value="file8">github.com/noodnik2/flightvisualizer/pkg/aeroapi/fileapi.go (79.2%)</option>
+				<option value="file8">github.com/noodnik2/flightvisualizer/pkg/aeroapi/fileapi.go (87.0%)</option>
 				
 				<option value="file9">github.com/noodnik2/flightvisualizer/pkg/aeroapi/httpapi.go (66.7%)</option>
 				
-				<option value="file10">github.com/noodnik2/flightvisualizer/pkg/aeroapi/math.go (61.1%)</option>
+				<option value="file10">github.com/noodnik2/flightvisualizer/pkg/aeroapi/math.go (36.1%)</option>
 				
 				<option value="file11">github.com/noodnik2/flightvisualizer/pkg/aeroapi/mockretriever.go (100.0%)</option>
 				
@@ -147,7 +147,7 @@ func (tc *TracksConverter) Convert(aeroApi aeroapi.Api, tracker kml.TrackGenerat
                                         log.Printf("%s: %s\n", mt, err)
                                 }</span>
                         } else<span class="cov0" title="0"> {
-                                log.Printf("NOTE: not all tracks were generated; use 'verbose' for more detail")
+                                log.Printf("NOTE: not all tracks were generated; use 'verbose' for more detail\n")
                         }</span>
                 }
                 <span class="cov0" title="0">nGenerated := len(kmlTracks)
@@ -174,18 +174,18 @@ import (
 
 type CameraBuilder struct {
         AddBankAngle bool
-        VerboseFlag  bool
+        DebugFlag    bool
 }
 
 func (ctb *CameraBuilder) Name() string <span class="cov8" title="1">{
         return "Camera"
 }</span>
 
-func (ctb *CameraBuilder) Build(positions []aeroapi.Position) *KmlProduct <span class="cov8" title="1">{
+func (ctb *CameraBuilder) Build(positions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
         var frames []gokml.Element
         nPositions := len(positions)
-        aeroapiMathUtil := &amp;aeroapi.Math{
-                Verbose: ctb.VerboseFlag,
+        aeroApiMathUtil := &amp;aeroapi.Math{
+                Debug: ctb.DebugFlag,
         }
         flyToMode := gokml.GxFlyToModeBounce // initial "bounce" into tour
         var startTime time.Time
@@ -201,7 +201,7 @@ func (ctb *CameraBuilder) Build(positions []aeroapi.Position) *KmlProduct <span 
 
                 <span class="cov8" title="1">var bankAngle float64
                 if ctb.AddBankAngle </span><span class="cov0" title="0">{
-                        bankAngle = float64(aeroapiMathUtil.GetBankAngle(thisPosition, nextPosition))
+                        bankAngle = float64(aeroApiMathUtil.GetBankAngle(thisPosition, nextPosition))
                 }</span>
 
                 <span class="cov8" title="1">deltaT := nextPosition.Timestamp.Sub(thisPosition.Timestamp)
@@ -230,7 +230,7 @@ func (ctb *CameraBuilder) Build(positions []aeroapi.Position) *KmlProduct <span 
                 gokml.GxPlaylist(frames...),
         )
 
-        return &amp;KmlProduct{Root: root}</span>
+        return &amp;KmlProduct{Root: root}, nil</span>
 }
 </pre>
 		
@@ -251,7 +251,7 @@ type KmlProduct struct {
 // KmlTrackBuilder can build a KmlProduct from a list of (location) coordinates
 type KmlTrackBuilder interface {
         Name() string
-        Build(positions []aeroapi.Position) *KmlProduct
+        Build(positions []aeroapi.Position) (*KmlProduct, error)
 }
 
 const feetPerMeter = 3.28084
@@ -284,7 +284,7 @@ func (pb *PathBuilder) Name() string <span class="cov0" title="0">{
     return "Path"
 }</span>
 
-func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) *KmlProduct <span class="cov0" title="0">{
+func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov0" title="0">{
 
     var coordinates []gokml.Coordinate
     for _, position := range aeroTrackPositions </span><span class="cov0" title="0">{
@@ -326,7 +326,7 @@ func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) *KmlProduct 
         flightLine,
     )
 
-    return &amp;KmlProduct{Root: mainFolder}</span>
+    return &amp;KmlProduct{Root: mainFolder}, nil</span>
 }
 </pre>
 		
@@ -344,7 +344,7 @@ func (*PlacemarkBuilder) Name() string <span class="cov8" title="1">{
     return "Placemark"
 }</span>
 
-func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) *KmlProduct <span class="cov8" title="1">{
+func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
 
     // - https://github.com/twpayne/go-kml/blob/a1a42dcf7ccb20a4b7b88b5bd61178cc14e050fc/kml_test.go#L870
     var positions []gokml.Element
@@ -371,7 +371,7 @@ func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) *KmlProduc
         placemark,
     )
 
-    return &amp;KmlProduct{Root: root}</span>
+    return &amp;KmlProduct{Root: root}, nil</span>
 }
 </pre>
 		
@@ -383,7 +383,6 @@ import (
         "fmt"
         "image/color"
         "io/fs"
-        "log"
         "path/filepath"
         "time"
 
@@ -413,11 +412,11 @@ func (vb *VectorBuilder) Name() string <span class="cov0" title="0">{
 //go:embed images
 var embeddedImages embed.FS
 
-func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) *KmlProduct <span class="cov0" title="0">{
+func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov0" title="0">{
 
         vectorArrowPngBytes, getErr := getEmbeddedFileContents(embeddedImages, vectorArrowRelPath)
         if getErr != nil </span><span class="cov0" title="0">{
-                log.Fatalf("can't get embedded file: %v\n", getErr)
+                return nil, fmt.Errorf("can't get embedded file: %v", getErr)
         }</span>
 
         <span class="cov0" title="0">vectorArrowHref := filepath.Base(vectorArrowRelPath)
@@ -468,7 +467,7 @@ func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) *KmlProduc
         ).
                 Append(positionReferences...)
 
-        return thing</span>
+        return thing, nil</span>
 }
 
 func getEmbeddedFileContents(fs fs.FS, fileName string) ([]byte, error) <span class="cov0" title="0">{
@@ -620,8 +619,12 @@ func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, err
 
         kmlAssets := make(map[string]any)
         for _, kb := range gxt.Builders </span><span class="cov8" title="1">{
-                kmlThing := kb.Build(positions)
-                mainDocument.Append(kmlThing.Root)
+                kmlThing, buildErr := kb.Build(positions)
+                if buildErr != nil </span><span class="cov0" title="0">{
+                        fmt.Printf("NOTE: %s\n", buildErr)
+                        continue</span>
+                }
+                <span class="cov8" title="1">mainDocument.Append(kmlThing.Root)
                 for k, v := range kmlThing.Assets </span><span class="cov0" title="0">{
                         kmlAssets[k] = v
                 }</span>
@@ -647,7 +650,6 @@ func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, err
 import (
         "encoding/json"
         "fmt"
-        "strings"
         "time"
 
         "github.com/noodnik2/flightvisualizer/pkg/persistence"
@@ -684,11 +686,8 @@ type Api interface {
 
 type ArtifactLocator interface {
         // GetFlightIdsRef returns a reference used to obtain the flight identifier(s) for the desired track(s).
-        // A return value enclosed by square brackets can be interpreted as a comma-separated-list of flight identifier(s);
-        // otherwise it's an address (such as a URL or file name) used within the context to obtain the desired list.
-        // TODO the requirement for using a reference type containing a list of flight ids has been deprecated
-        //  the support for it here should be removed (see newer implementation of "sourceTypeSingleTrackArtifact")
-        GetFlightIdsRef(tailNumber string, cutoffTime time.Time) string
+        // The return value is an address (such as a URL or file name) used within context to obtain the desired list.
+        GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error)
         // GetTrackForFlightRef returns a reference (such as a URL or file name) used to obtain the desired track data.
         GetTrackForFlightRef(flightId string) string
 }
@@ -711,12 +710,9 @@ type RetrieverSaverApiImpl struct {
 // GetFlightIds returns the AeroAPI identifier(s) of the flight(s) specified by the parameters
 // cutoffTime (optional) - most recent time for a flight to be considered
 func (a *RetrieverSaverApiImpl) GetFlightIds(tailNumber string, cutoffTime time.Time) ([]string, error) <span class="cov8" title="1">{
-        endpoint := a.Retriever.GetFlightIdsRef(tailNumber, cutoffTime)
-        if strings.HasPrefix(endpoint, "[") &amp;&amp; strings.HasSuffix(endpoint, "]") </span><span class="cov0" title="0">{
-                // TODO the requirement for using a reference type containing a list of flight ids has been deprecated
-                //  the support for it here should be removed (see newer implementation of "sourceTypeSingleTrackArtifact")
-                // see contract of 'GetFlightIdsRef' about "A return value enclosed by square brackets"...
-                return strings.Split(endpoint[1:len(endpoint)-1], ","), nil
+        endpoint, getFidsErr := a.Retriever.GetFlightIdsRef(tailNumber, cutoffTime)
+        if getFidsErr != nil </span><span class="cov0" title="0">{
+                return nil, newFlightApiError("get endpoint", "retrieving flight IDs", getFidsErr)
         }</span>
         <span class="cov8" title="1">responseBytes, getErr := a.Retriever.Load(endpoint)
         if getErr != nil </span><span class="cov8" title="1">{
@@ -724,8 +720,11 @@ func (a *RetrieverSaverApiImpl) GetFlightIds(tailNumber string, cutoffTime time.
         }</span>
 
         <span class="cov8" title="1">if a.Saver != nil </span><span class="cov8" title="1">{
-                saveUri := a.Saver.GetFlightIdsRef(tailNumber, cutoffTime)
-                if getSaveErr := a.Saver.Save(saveUri, responseBytes); getSaveErr != nil </span><span class="cov0" title="0">{
+                saveUri, getSaveFidsErr := a.Saver.GetFlightIdsRef(tailNumber, cutoffTime)
+                if getSaveFidsErr != nil </span><span class="cov0" title="0">{
+                        return nil, newFlightApiError("get URI", "saving flight IDs", getSaveFidsErr)
+                }</span>
+                <span class="cov8" title="1">if getSaveErr := a.Saver.Save(saveUri, responseBytes); getSaveErr != nil </span><span class="cov0" title="0">{
                         return nil, newFlightApiError("save get flight ids response", endpoint, getSaveErr)
                 }</span>
         }
@@ -823,24 +822,16 @@ func MakeFlightIdsArtifactFilename(queryId string) string <span class="cov8" tit
         return flightIdsArtifactFilenamePrefix + queryId + flightIdsArtifactFilenameSuffix
 }</span>
 
-func IsFlightIdsArtifactFilename(fn string) bool <span class="cov0" title="0">{
+func IsFlightIdsArtifactFilename(fn string) bool <span class="cov8" title="1">{
         base := filepath.Base(fn)
         return strings.HasPrefix(base, flightIdsArtifactFilenamePrefix) &amp;&amp; strings.HasSuffix(base, flightIdsArtifactFilenameSuffix)
 }</span>
 
-func (c *FileAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) string <span class="cov8" title="1">{
+func (c *FileAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error) <span class="cov8" title="1">{
         var fileName string
         if c.FlightIdsFileName != "" </span><span class="cov8" title="1">{
                 fileName = c.FlightIdsFileName
-                // handle the case of invoking a saved track file directly; use extracted flight ID
-                baseFilename := filepath.Base(fileName)
-                if strings.HasPrefix(baseFilename, trackArtifactFilenamePrefix) &amp;&amp; strings.HasSuffix(baseFilename, trackArtifactFilenameSuffix) </span><span class="cov8" title="1">{
-                        // TODO the requirement for using a reference type containing a list of flight ids has been deprecated
-                        //  the support for it here should be removed (see newer implementation of "sourceTypeSingleTrackArtifact")
-                        // the "flight ID" is simply the part in between this prefix and suffix
-                        return fmt.Sprintf("[%s]", baseFilename[4:len(baseFilename)-5])
-                }</span>
-        } else<span class="cov8" title="1"> {
+        }</span> else<span class="cov8" title="1"> {
                 var queryId string
                 if cutoffTime.IsZero() </span><span class="cov8" title="1">{
                         queryId = tailNumber
@@ -849,11 +840,14 @@ func (c *FileAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) s
                 }</span>
                 <span class="cov8" title="1">fileName = MakeFlightIdsArtifactFilename(queryId)</span>
         }
+        <span class="cov8" title="1">if !IsFlightIdsArtifactFilename(filepath.Base(fileName)) </span><span class="cov8" title="1">{
+                return "", fmt.Errorf("unrecognized flight ids filename(%s)", fileName)
+        }</span>
         <span class="cov8" title="1">if filepath.Dir(fileName) == "." </span><span class="cov8" title="1">{
                 // use the artifacts directory if not specified
-                return filepath.Join(c.ArtifactsDir, fileName)
+                return filepath.Join(c.ArtifactsDir, fileName), nil
         }</span>
-        <span class="cov0" title="0">return fileName</span>
+        <span class="cov0" title="0">return fileName, nil</span>
 }
 
 func (c *FileAeroApi) GetTrackForFlightRef(flightId string) string <span class="cov8" title="1">{
@@ -883,12 +877,12 @@ type HttpAeroApi struct {
         ApiUrl  string
 }
 
-func (c *HttpAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) string <span class="cov0" title="0">{
+func (c *HttpAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error) <span class="cov0" title="0">{
         endpoint := fmt.Sprintf("/flights/%s", tailNumber)
         if !cutoffTime.IsZero() </span><span class="cov0" title="0">{
                 endpoint += fmt.Sprintf("?&amp;end=%s", cutoffTime.Format(time.RFC3339))
         }</span>
-        <span class="cov0" title="0">return endpoint</span>
+        <span class="cov0" title="0">return endpoint, nil</span>
 }
 
 func (c *HttpAeroApi) GetTrackForFlightRef(flightId string) string <span class="cov0" title="0">{
@@ -942,12 +936,16 @@ func newApiError(what, where string, err error) error <span class="cov8" title="
 		<pre class="file" id="file10" style="display: none">package aeroapi
 
 import (
+        "log"
         "math"
         "time"
+
+        "github.com/twpayne/go-kml/v3"
+        "github.com/twpayne/go-kml/v3/sphere"
 )
 
 type Math struct {
-        Verbose bool
+        Debug bool
 }
 
 type f = float64
@@ -983,80 +981,48 @@ func (u *Math) GetBankAngle(fromPosition, toPosition Position) Degrees <span cla
         newRawPlaneBankAngle := ((fromPosition.GsKnots / 10) + 7) * turnRate / 3
         bankAngle := rationalizeBankAngle(Degrees(newRawPlaneBankAngle))
 
-        // TODO consider adding a "debug" flag in order to re-enable this sometimes-helpful output
-        //if u.Verbose {
-        //        log.Printf("heading(%f), bank angle(%f), deltaT(%v) deltaH(%f), turnRate(%v), groundspeed(%f)\n",
-        //                fromPosition.Heading, bankAngle, deltaT, deltaH, turnRate, fromPosition.GsKnots)
-        //}
+        if u.Debug </span><span class="cov0" title="0">{
+                log.Printf("heading(%f), bank angle(%f), deltaT(%v) deltaH(%f), turnRate(%v), groundspeed(%f)\n",
+                        fromPosition.Heading, bankAngle, deltaT, deltaH, turnRate, fromPosition.GsKnots)
+        }</span>
 
-        return bankAngle</span>
+        <span class="cov0" title="0">return bankAngle</span>
 }
 
 // GetGeoGsKnots calculates and reports the apparent average ground speed used
 // navigate the straight line distance between two geolocations
 func (u *Math) GetGeoGsKnots(fromPosition, toPosition Position) float64 <span class="cov8" title="1">{
-        from := geoCoord{latitude: fromPosition.Latitude, longitude: fromPosition.Longitude}
-        to := geoCoord{latitude: toPosition.Latitude, longitude: toPosition.Longitude}
-        nm := from.nmTo(to)
-        deltaT := toPosition.Timestamp.Sub(fromPosition.Timestamp)
 
+        // get distance
+        const earthRadiusKm = 6371
+        earth := sphere.T{R: earthRadiusKm}
+        kilometers := earth.HaversineDistance(
+                kml.Coordinate{Lon: fromPosition.Longitude, Lat: fromPosition.Latitude},
+                kml.Coordinate{Lon: toPosition.Longitude, Lat: toPosition.Latitude})
+
+        const kilometersPerNauticalMile = 1.852
+        nauticalMiles := kilometers / kilometersPerNauticalMile
+
+        // get time
+        deltaT := toPosition.Timestamp.Sub(fromPosition.Timestamp)
         deltaTHours := f(deltaT) / f(time.Hour)
-        return nm / deltaTHours
+
+        // get ground speed
+        return nauticalMiles / deltaTHours
 }</span>
 
 // GetGeoBearing calculates and reports the apparent compass bearing
 // (0 &lt;= bearing &lt; 360) needed to arrive at a new geolocation
 func (u *Math) GetGeoBearing(fromPosition, toPosition Position) Degrees <span class="cov8" title="1">{
-        from := geoCoord{latitude: fromPosition.Latitude, longitude: fromPosition.Longitude}
-        to := geoCoord{latitude: toPosition.Latitude, longitude: toPosition.Longitude}
-        return from.bearingTo(to)
-}</span>
-
-// TODO use https://github.com/twpayne/go-kml/blob/master/sphere/sphere.go instead
-func (from geoCoord) bearingTo(to geoCoord) Degrees <span class="cov8" title="1">{
-
-        rLatFrom := degToRad(Degrees(from.latitude))
-        rLonFrom := degToRad(Degrees(from.longitude))
-        rLatTo := degToRad(Degrees(to.latitude))
-        rLonTo := degToRad(Degrees(to.longitude))
-
-        deltaRlon := rLonTo - rLonFrom
-
-        rBearing := math.Atan2(
-                math.Sin(f(deltaRlon))*math.Cos(f(rLatTo)),
-                math.Cos(f(rLatFrom))*math.Sin(f(rLatTo))-math.Sin(f(rLatFrom))*math.Cos(f(rLatTo))*math.Cos(f(deltaRlon)),
-        )
-
-        dBearing := radToDeg(Radians(rBearing))
-        if dBearing &lt; 0 </span><span class="cov8" title="1">{
-                dBearing += 360
+        var earth sphere.T
+        initialBearing := earth.InitialBearingTo(
+                kml.Coordinate{Lon: fromPosition.Longitude, Lat: fromPosition.Latitude},
+                kml.Coordinate{Lon: toPosition.Longitude, Lat: toPosition.Latitude})
+        if initialBearing &lt; 0 </span><span class="cov8" title="1">{
+                initialBearing += 360
         }</span>
-        <span class="cov8" title="1">dBearing = Degrees(math.Mod(f(dBearing), 360))
-        return dBearing</span>
+        <span class="cov8" title="1">return Degrees(math.Mod(initialBearing, 360))</span>
 }
-
-// TODO use https://github.com/twpayne/go-kml/blob/master/sphere/sphere.go instead
-func (from geoCoord) nmTo(to geoCoord) float64 <span class="cov8" title="1">{
-
-        latFrom := degToRad(Degrees(from.latitude))
-        lonFrom := degToRad(Degrees(from.longitude))
-        latTo := degToRad(Degrees(to.latitude))
-        lonTo := degToRad(Degrees(to.longitude))
-
-        deltaLat := latTo - latFrom
-        deltaLon := lonTo - lonFrom
-
-        // https://www.movable-type.co.uk/scripts/latlong.html
-        a := math.Pow(math.Sin(f(deltaLat)/2), 2) +
-                math.Cos(f(latFrom))*math.Cos(f(latTo))*math.Pow(math.Sin(f(deltaLon)/2), 2)
-
-        c := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
-
-        const earthRadiusKm = 6371
-        const kilometersPerNauticalMile = 1.852
-
-        return earthRadiusKm * c / kilometersPerNauticalMile
-}</span>
 
 func isRightHandTurn(origHdg, destHdg float64) bool <span class="cov0" title="0">{
         switchDir := math.Abs(destHdg-origHdg) &gt; 180
@@ -1073,19 +1039,6 @@ func rationalizeBankAngle(bankAngle Degrees) Degrees <span class="cov0" title="0
         }</span>
         <span class="cov0" title="0">return bankAngle</span>
 }
-
-func degToRad(deg Degrees) Radians <span class="cov8" title="1">{
-        return Radians(deg * math.Pi / 180)
-}</span>
-
-func radToDeg(rad Radians) Degrees <span class="cov8" title="1">{
-        return Degrees(rad * 180 / math.Pi)
-}</span>
-
-type geoCoord struct {
-        latitude  float64
-        longitude float64
-}
 </pre>
 		
 		<pre class="file" id="file11" style="display: none">package aeroapi
@@ -1101,8 +1054,8 @@ type MockArtifactRetriever struct {
         RequestedEndpoints []string
 }
 
-func (*MockArtifactRetriever) GetFlightIdsRef(tailNumber string, _ time.Time) string <span class="cov8" title="1">{
-        return "/fl/" + tailNumber
+func (*MockArtifactRetriever) GetFlightIdsRef(tailNumber string, _ time.Time) (string, error) <span class="cov8" title="1">{
+        return "/fl/" + tailNumber, nil
 }</span>
 
 func (*MockArtifactRetriever) GetTrackForFlightRef(flightId string) string <span class="cov8" title="1">{
