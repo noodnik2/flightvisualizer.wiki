@@ -57,31 +57,39 @@
 				
 				<option value="file0">github.com/noodnik2/flightvisualizer/internal/aeroapi/aerotrack2kml.go (50.0%)</option>
 				
-				<option value="file1">github.com/noodnik2/flightvisualizer/internal/kml/builders/camera.go (95.0%)</option>
+				<option value="file1">github.com/noodnik2/flightvisualizer/internal/config.go (0.0%)</option>
 				
-				<option value="file2">github.com/noodnik2/flightvisualizer/internal/kml/builders/common.go (100.0%)</option>
+				<option value="file2">github.com/noodnik2/flightvisualizer/internal/generatetracks.go (40.8%)</option>
 				
-				<option value="file3">github.com/noodnik2/flightvisualizer/internal/kml/builders/path.go (0.0%)</option>
+				<option value="file3">github.com/noodnik2/flightvisualizer/internal/kml/builders/camera.go (95.0%)</option>
 				
-				<option value="file4">github.com/noodnik2/flightvisualizer/internal/kml/builders/placemark.go (100.0%)</option>
+				<option value="file4">github.com/noodnik2/flightvisualizer/internal/kml/builders/common.go (100.0%)</option>
 				
-				<option value="file5">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (0.0%)</option>
+				<option value="file5">github.com/noodnik2/flightvisualizer/internal/kml/builders/path.go (0.0%)</option>
 				
-				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (84.0%)</option>
+				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/builders/placemark.go (100.0%)</option>
 				
-				<option value="file7">github.com/noodnik2/flightvisualizer/pkg/aeroapi/api.go (78.0%)</option>
+				<option value="file7">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (0.0%)</option>
 				
-				<option value="file8">github.com/noodnik2/flightvisualizer/pkg/aeroapi/fileapi.go (87.0%)</option>
+				<option value="file8">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (84.0%)</option>
 				
-				<option value="file9">github.com/noodnik2/flightvisualizer/pkg/aeroapi/httpapi.go (66.7%)</option>
+				<option value="file9">github.com/noodnik2/flightvisualizer/internal/os/launchfile.go (0.0%)</option>
 				
-				<option value="file10">github.com/noodnik2/flightvisualizer/pkg/aeroapi/math.go (36.1%)</option>
+				<option value="file10">github.com/noodnik2/flightvisualizer/internal/persistence/kmzsaver.go (0.0%)</option>
 				
-				<option value="file11">github.com/noodnik2/flightvisualizer/pkg/aeroapi/mockretriever.go (100.0%)</option>
+				<option value="file11">github.com/noodnik2/flightvisualizer/pkg/aeroapi/api.go (78.0%)</option>
 				
-				<option value="file12">github.com/noodnik2/flightvisualizer/pkg/persistence/fileio.go (100.0%)</option>
+				<option value="file12">github.com/noodnik2/flightvisualizer/pkg/aeroapi/fileapi.go (95.7%)</option>
 				
-				<option value="file13">github.com/noodnik2/flightvisualizer/testfixtures/mockaeroapi.go (100.0%)</option>
+				<option value="file13">github.com/noodnik2/flightvisualizer/pkg/aeroapi/httpapi.go (66.7%)</option>
+				
+				<option value="file14">github.com/noodnik2/flightvisualizer/pkg/aeroapi/math.go (36.1%)</option>
+				
+				<option value="file15">github.com/noodnik2/flightvisualizer/pkg/aeroapi/mockretriever.go (100.0%)</option>
+				
+				<option value="file16">github.com/noodnik2/flightvisualizer/pkg/persistence/fileio.go (100.0%)</option>
+				
+				<option value="file17">github.com/noodnik2/flightvisualizer/testfixtures/mockaeroapi.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -162,7 +170,378 @@ func (tc *TracksConverter) Convert(aeroApi aeroapi.Api, tracker kml.TrackGenerat
 }
 </pre>
 		
-		<pre class="file" id="file1" style="display: none">package builders
+		<pre class="file" id="file1" style="display: none">package internal
+
+import (
+        "fmt"
+        "log"
+        "os"
+        "path/filepath"
+        "runtime/debug"
+)
+
+type Config struct {
+        AeroApiUrl   string `env:"AEROAPI_API_URL,default=https://aeroapi.flightaware.com/aeroapi"`
+        ArtifactsDir string `env:"ARTIFACTS_DIR,default=."`
+        Verbose      bool   `env:"VERBOSE,default=false"`
+        // "required" fields should come at the end; otherwise, the defaults (above) won't be applied when
+        // the required values aren't found (that error isn't fatal so we want the defaults to be applied)
+        AeroApiKey string `env:"AEROAPI_API_KEY,required" secret:"mask"`
+}
+
+const (
+        userConfigFilenameEnvVar = "FVIZ_CONFIG_FILE"
+        configFile               = ".config/fviz"
+)
+
+func GetConfigFilename(verbose bool) string <span class="cov0" title="0">{
+        if userConfigFilename := os.Getenv(userConfigFilenameEnvVar); userConfigFilename != "" </span><span class="cov0" title="0">{
+                return userConfigFilename
+        }</span>
+        <span class="cov0" title="0">const homeDirEnvVarName = "HOME"
+        _, ok := os.LookupEnv(homeDirEnvVarName)
+        if !ok </span><span class="cov0" title="0">{
+                log.Printf("NOTE: '%s' environment variable not found\n", homeDirEnvVarName)
+        }</span>
+        <span class="cov0" title="0">homeDir := os.Getenv(homeDirEnvVarName)
+        configFilename := filepath.Join(homeDir, configFile)
+        if verbose </span><span class="cov0" title="0">{
+                log.Printf("INFO: config file location is '%s'\n", configFilename)
+        }</span>
+        <span class="cov0" title="0">return configFilename</span>
+}
+
+func GetBuildVcsVersion() string <span class="cov0" title="0">{
+
+        info, ok := debug.ReadBuildInfo()
+        if !ok </span><span class="cov0" title="0">{
+                return "unknown"
+        }</span>
+
+        <span class="cov0" title="0">var vcsRevision, vcsTime, vcsModified string
+
+        for _, kv := range info.Settings </span><span class="cov0" title="0">{
+                switch kv.Key </span>{
+                case "vcs.revision":<span class="cov0" title="0">
+                        vcsRevision = kv.Value</span>
+                case "vcs.time":<span class="cov0" title="0">
+                        vcsTime = kv.Value</span>
+                case "vcs.modified":<span class="cov0" title="0">
+                        if kv.Value == "true" </span><span class="cov0" title="0">{
+                                vcsModified = " (modified)"
+                        }</span>
+                }
+        }
+
+        <span class="cov0" title="0">return fmt.Sprintf("%s %s%s", vcsTime, vcsRevision[:7], vcsModified)</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package internal
+
+import (
+        "errors"
+        "fmt"
+        "image/color"
+        "log"
+        "path/filepath"
+        "sort"
+        "strings"
+        "time"
+
+        iaeroapi "github.com/noodnik2/flightvisualizer/internal/aeroapi"
+        "github.com/noodnik2/flightvisualizer/internal/kml"
+        "github.com/noodnik2/flightvisualizer/internal/kml/builders"
+        ios "github.com/noodnik2/flightvisualizer/internal/os"
+        "github.com/noodnik2/flightvisualizer/internal/persistence"
+        "github.com/noodnik2/flightvisualizer/pkg/aeroapi"
+        persistence2 "github.com/noodnik2/flightvisualizer/pkg/persistence"
+)
+
+const (
+        TracksLayerCamera          = "camera"
+        TracksLayerPath            = "path"
+        TracksLayerPlacemark       = "placemark"
+        TracksLayerVector          = "vector"
+        kmlArtifactsFilenamePrefix = "fvk_"
+)
+
+type sourceType int
+
+const (
+        sourceTypeUnrecognized        sourceType = iota
+        sourceTypeMultiTrackRemote               // pull a remote "flight ids" document (e.g., from AeroAPI server)
+        sourceTypeSingleTrackArtifact            // use a recorded "track" artifact as the source document
+        sourceTypeMultiTrackArtifact             // use a recorded "flight ids" artifact as the source document
+)
+
+var TracksLayersSupported = []string{TracksLayerCamera, TracksLayerPath, TracksLayerPlacemark, TracksLayerVector}
+
+type TracksCommandArgs struct {
+        Config           Config
+        LaunchFirstKml   bool
+        NoBanking        bool
+        SaveResponses    bool
+        VerboseOperation bool
+        DebugOperation   bool
+        FromArtifacts    string
+        ArtifactsDir     string
+        KmlLayers        string
+        TailNumber       string
+        FlightCount      int
+        CutoffTime       time.Time
+}
+
+func (tca TracksCommandArgs) GenerateTracks() error <span class="cov0" title="0">{
+
+        kmlGenerator, getKmlGeneratorErr := tca.newKmlTrackGenerator(strings.Split(tca.KmlLayers, ","))
+        if getKmlGeneratorErr != nil </span><span class="cov0" title="0">{
+                return getKmlGeneratorErr
+        }</span>
+
+        <span class="cov0" title="0">trackFactory, trackFactoryErr := tca.newTrackFactory()
+        if trackFactoryErr != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("no KML track factory could be created: %v", trackFactoryErr)
+        }</span>
+        <span class="cov0" title="0">kmlTracks, generateKmlTracksErr := trackFactory(kmlGenerator)
+        if generateKmlTracksErr != nil </span><span class="cov0" title="0">{
+                return generateKmlTracksErr
+        }</span>
+
+        <span class="cov0" title="0">firstKmlFilename, saveKmlErr := tca.saveKmlTracks(kmlTracks, kmlGenerator.Name)
+        if saveKmlErr != nil </span><span class="cov0" title="0">{
+                return saveKmlErr
+        }</span>
+
+        // if indicated, "launch" the (first of the) generated KML visualization(s)
+        <span class="cov0" title="0">if tca.LaunchFirstKml &amp;&amp; firstKmlFilename != "" </span><span class="cov0" title="0">{
+                log.Printf("INFO: Launching '%s'\n", firstKmlFilename)
+                if openErr := ios.LaunchFile(firstKmlFilename); openErr != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("error returned from launching(%s): %v", firstKmlFilename, openErr)
+                }</span>
+        }
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (tca TracksCommandArgs) saveKmlTracks(kmlTracks []*kml.Track, kmlLayersUi string) (string, error) <span class="cov8" title="1">{
+        nKmlDocs := len(kmlTracks)
+        if tca.IsVerbose() || nKmlDocs &gt; 1 </span><span class="cov0" title="0">{
+                log.Printf("INFO: writing %d %s KML document(s)\n", nKmlDocs, kmlLayersUi)
+        }</span>
+
+        // save the KML document(s) produced along with their asset(s) as `.kmz` file(s)
+        <span class="cov8" title="1">var firstKmlFilename string
+        for _, aeroKml := range kmlTracks </span><span class="cov0" title="0">{
+                kmzSaver := &amp;persistence.KmzSaver{
+                        Saver:  &amp;persistence2.FileSaver{},
+                        Assets: aeroKml.KmlAssets,
+                }
+                flightTimeRange := getTsFromTo(*aeroKml.StartTime, *aeroKml.EndTime)
+                kmlFilename := filepath.Join(
+                        tca.getArtifactsDir(),
+                        fmt.Sprintf("%s%s_%s_%s.kmz", kmlArtifactsFilenamePrefix, tca.TailNumber, flightTimeRange, kmlLayersUi),
+                )
+
+                if writeErr := kmzSaver.Save(kmlFilename, aeroKml.KmlDoc); writeErr != nil </span><span class="cov0" title="0">{
+                        return "", fmt.Errorf("couldn't write output artifact(%s): %v", kmlFilename, writeErr)
+                }</span>
+
+                <span class="cov0" title="0">if firstKmlFilename == "" </span><span class="cov0" title="0">{
+                        firstKmlFilename = kmlFilename
+                }</span>
+        }
+        <span class="cov8" title="1">return firstKmlFilename, nil</span>
+}
+
+func (tca TracksCommandArgs) newKmlTrackGenerator(kmlLayers []string) (*kml.TrackBuilderEnsemble, error) <span class="cov8" title="1">{
+
+        // order layer builder(s) for deterministic output
+        sort.Strings(kmlLayers)
+
+        builtLayers := make([]string, 0, len(kmlLayers))
+        var kmlBuilders []builders.KmlTrackBuilder
+        for _, kmlLayer := range kmlLayers </span><span class="cov8" title="1">{
+                if len(builtLayers) &gt; 0 &amp;&amp; kmlLayer == builtLayers[len(builtLayers)-1] </span><span class="cov8" title="1">{
+                        // ignore duplicates
+                        continue</span>
+                }
+                <span class="cov8" title="1">var kmlBuilder builders.KmlTrackBuilder
+                switch kmlLayer </span>{
+                case TracksLayerCamera:<span class="cov8" title="1">
+                        kmlBuilder = &amp;builders.CameraBuilder{
+                                AddBankAngle: !tca.NoBanking,
+                                DebugFlag:    tca.DebugOperation,
+                        }</span>
+                case TracksLayerPath:<span class="cov8" title="1">
+                        kmlBuilder = &amp;builders.PathBuilder{
+                                Extrude: true,
+                                Color:   color.RGBA{R: 217, G: 51, B: 255},
+                        }</span>
+                case TracksLayerPlacemark:<span class="cov8" title="1">
+                        kmlBuilder = &amp;builders.PlacemarkBuilder{}</span>
+                case TracksLayerVector:<span class="cov8" title="1">
+                        kmlBuilder = &amp;builders.VectorBuilder{}</span>
+                default:<span class="cov8" title="1">
+                        return nil, fmt.Errorf("unrecognized kmlLayer(%s); supported: %v", kmlLayer,
+                                strings.Join(TracksLayersSupported, ","))</span>
+                }
+                <span class="cov8" title="1">builtLayers = append(builtLayers, kmlLayer)
+                kmlBuilders = append(kmlBuilders, kmlBuilder)</span>
+        }
+
+        <span class="cov8" title="1">ensemble := &amp;kml.TrackBuilderEnsemble{
+                Name:     strings.Join(builtLayers, "-"),
+                Builders: kmlBuilders,
+        }
+        return ensemble, nil</span>
+}
+
+type kmlTrackFactory func(kml.TrackGenerator) ([]*kml.Track, error)
+
+func (tca TracksCommandArgs) newTrackFactory() (kmlTrackFactory, error) <span class="cov8" title="1">{
+
+        st, stErr := tca.getSourceType()
+        if stErr != nil </span><span class="cov8" title="1">{
+                return nil, stErr
+        }</span>
+
+        <span class="cov8" title="1">switch st </span>{
+        case sourceTypeSingleTrackArtifact:<span class="cov8" title="1">
+                return singleTrackArtifactFactory(tca), nil</span>
+
+        case sourceTypeMultiTrackArtifact:<span class="cov8" title="1">
+                return multiTrackArtifactFactory(tca), nil</span>
+
+        case sourceTypeMultiTrackRemote:<span class="cov8" title="1">
+                return multiTrackRemoteFactory(tca), nil</span>
+        }
+
+        <span class="cov0" title="0">return nil, errors.New("can't determine source type")</span>
+}
+
+func multiTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
+        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
+
+                var artifactSaver aeroapi.ArtifactSaver
+                if tca.SaveResponses </span><span class="cov0" title="0">{
+                        artifactSaver = &amp;aeroapi.FileAeroApi{ArtifactsDir: tca.getArtifactsDir()}
+                }</span>
+
+                <span class="cov0" title="0">verbose := tca.IsVerbose()
+                aeroApi := &amp;aeroapi.RetrieverSaverApiImpl{
+                        // reading AeroAPI data from live AeroAPI REST API calls
+                        Retriever: &amp;aeroapi.HttpAeroApi{
+                                Verbose: verbose,
+                                ApiKey:  tca.Config.AeroApiKey,
+                                ApiUrl:  tca.Config.AeroApiUrl,
+                        },
+
+                        Saver: artifactSaver,
+                }
+                tc := iaeroapi.TracksConverter{
+                        Verbose:     verbose,
+                        FlightCount: tca.FlightCount,
+                        TailNumber:  tca.TailNumber,
+                        CutoffTime:  tca.CutoffTime,
+                }
+                return tc.Convert(aeroApi, tracker)</span>
+        }
+}
+
+func multiTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
+        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
+                if tca.SaveResponses </span><span class="cov0" title="0">{
+                        // there's no good reason to save data already coming from local files
+                        log.Printf("NOTE: inappropriate 'save responses' option ignored\n")
+                }</span>
+                <span class="cov0" title="0">aeroApi := &amp;aeroapi.RetrieverSaverApiImpl{
+                        // reading AeroAPI data from saved artifact files
+                        Retriever: &amp;aeroapi.FileAeroApi{
+                                ArtifactsDir:      tca.getArtifactsDir(),
+                                FlightIdsFileName: tca.FromArtifacts,
+                        },
+                }
+                tc := iaeroapi.TracksConverter{
+                        Verbose:     tca.IsVerbose(),
+                        FlightCount: tca.FlightCount,
+                        TailNumber:  tca.TailNumber,
+                        CutoffTime:  tca.CutoffTime,
+                }
+                return tc.Convert(aeroApi, tracker)</span>
+        }
+}
+
+func singleTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
+        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
+                track, getTfaErr := tca.getTrackFromArtifact()
+                if getTfaErr != nil </span><span class="cov0" title="0">{
+                        return nil, getTfaErr
+                }</span>
+                <span class="cov0" title="0">kmlTrack, err := tracker.Generate(track)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">return []*kml.Track{kmlTrack}, nil</span>
+        }
+}
+
+func (tca TracksCommandArgs) getSourceType() (sourceType, error) <span class="cov8" title="1">{
+
+        if tca.FromArtifacts == "" </span><span class="cov8" title="1">{
+                return sourceTypeMultiTrackRemote, nil
+        }</span>
+
+        <span class="cov8" title="1">if aeroapi.IsTrackArtifactFilename(tca.FromArtifacts) </span><span class="cov8" title="1">{
+                return sourceTypeSingleTrackArtifact, nil
+        }</span>
+
+        <span class="cov8" title="1">if aeroapi.IsFlightIdsArtifactFilename(tca.FromArtifacts) </span><span class="cov8" title="1">{
+                return sourceTypeMultiTrackArtifact, nil
+        }</span>
+
+        <span class="cov8" title="1">return sourceTypeUnrecognized, fmt.Errorf("unrecognized artifact(%s)", tca.FromArtifacts)</span>
+}
+
+func (tca TracksCommandArgs) getTrackFromArtifact() (*aeroapi.Track, error) <span class="cov0" title="0">{
+        contents, loadErr := (&amp;persistence2.FileLoader{}).Load(tca.FromArtifacts)
+        if loadErr != nil </span><span class="cov0" title="0">{
+                return nil, loadErr
+        }</span>
+        <span class="cov0" title="0">return aeroapi.TrackFromJson(contents)</span>
+}
+
+func (tca TracksCommandArgs) getArtifactsDir() string <span class="cov0" title="0">{
+        if tca.ArtifactsDir != "" </span><span class="cov0" title="0">{
+                return tca.ArtifactsDir
+        }</span>
+        <span class="cov0" title="0">return tca.Config.ArtifactsDir</span>
+}
+
+func (tca TracksCommandArgs) IsVerbose() bool <span class="cov8" title="1">{
+        return tca.VerboseOperation || tca.Config.Verbose
+}</span>
+
+const fnPrefixTimestampFormat = "20060102150405Z"
+
+// GetTsFromTo returns a string representation of a time range using fnPrefixTimestampFormat
+// to format the "from" time, and a subsequence of that for the "to" time, with leading common
+// prefix removed.  Example:
+//
+// { 2023010203040506Z, 2023010203050506Z } =&gt; "23010203040506Z-50506Z" ('5' differs with '4' in tsBase)
+func getTsFromTo(from, to time.Time) string <span class="cov0" title="0">{
+        fromFmt := from.Format(fnPrefixTimestampFormat)[2:]
+        toFmt := to.Format(fnPrefixTimestampFormat)[2:]
+
+        i := 0
+        for i &lt; len(fromFmt) &amp;&amp; i &lt; len(toFmt) &amp;&amp; fromFmt[i] == toFmt[i] </span><span class="cov0" title="0">{
+                i++
+        }</span>
+        <span class="cov0" title="0">return fmt.Sprintf("%s-%s", fromFmt, toFmt[i:])</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package builders
 
 import (
         "time"
@@ -234,7 +613,7 @@ func (ctb *CameraBuilder) Build(positions []aeroapi.Position) (*KmlProduct, erro
 }
 </pre>
 		
-		<pre class="file" id="file2" style="display: none">package builders
+		<pre class="file" id="file4" style="display: none">package builders
 
 import (
         gokml "github.com/twpayne/go-kml/v3"
@@ -264,7 +643,7 @@ func aeroAlt2Meters(altD100ft float64) float64 <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file3" style="display: none">package builders
+		<pre class="file" id="file5" style="display: none">package builders
 
 import (
     "image/color"
@@ -330,7 +709,7 @@ func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct
 }
 </pre>
 		
-		<pre class="file" id="file4" style="display: none">package builders
+		<pre class="file" id="file6" style="display: none">package builders
 
 import (
     gokml "github.com/twpayne/go-kml/v3"
@@ -375,7 +754,7 @@ func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
 }
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package builders
+		<pre class="file" id="file7" style="display: none">package builders
 
 import (
         "bytes"
@@ -565,7 +944,7 @@ func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.
 }</span>
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package kml
+		<pre class="file" id="file8" style="display: none">package kml
 
 import (
         "bytes"
@@ -595,6 +974,7 @@ type TrackGenerator interface {
 
 // TrackBuilderEnsemble is a named set of KmlTrackBuilder instances
 type TrackBuilderEnsemble struct {
+        Name     string
         Builders []builders.KmlTrackBuilder
 }
 
@@ -645,7 +1025,58 @@ func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, err
 }
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">package aeroapi
+		<pre class="file" id="file9" style="display: none">package os
+
+import (
+    "os/exec"
+    "runtime"
+)
+
+func LaunchFile(filename string) error <span class="cov0" title="0">{
+    switch runtime.GOOS </span>{
+    case "windows":<span class="cov0" title="0">
+        return exec.Command("cmd", "/C", filename).Run()</span>
+    case "darwin":<span class="cov0" title="0">
+        return exec.Command("open", filename).Run()</span>
+    case "linux":<span class="cov0" title="0">
+        return exec.Command("sh", "-c", filename).Run()</span>
+    }
+    <span class="cov0" title="0">return exec.Command(filename).Run()</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package persistence
+
+import (
+        "bytes"
+
+        gokml "github.com/twpayne/go-kml/v3"
+
+        "github.com/noodnik2/flightvisualizer/pkg/persistence"
+)
+
+type KmzSaver struct {
+        persistence.Saver
+        Assets map[string]any
+}
+
+func (rs *KmzSaver) Save(fnFragment string, contents []byte) error <span class="cov0" title="0">{
+        files := make(map[string]any)
+        for assetKey, assetValue := range rs.Assets </span><span class="cov0" title="0">{
+                files[assetKey] = assetValue
+        }</span>
+        <span class="cov0" title="0">files["doc.kml"] = contents
+
+        memoryWriter := &amp;bytes.Buffer{}
+        if writeErr := gokml.WriteKMZ(memoryWriter, files); writeErr != nil </span><span class="cov0" title="0">{
+                return writeErr
+        }</span>
+
+        <span class="cov0" title="0">return rs.Saver.Save(fnFragment, memoryWriter.Bytes())</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package aeroapi
 
 import (
         "encoding/json"
@@ -786,7 +1217,7 @@ func newFlightApiError(what, where string, err error) error <span class="cov8" t
 }</span>
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package aeroapi
+		<pre class="file" id="file12" style="display: none">package aeroapi
 
 import (
         "fmt"
@@ -813,7 +1244,7 @@ func MakeTrackArtifactFilename(flightId string) string <span class="cov8" title=
         return trackArtifactFilenamePrefix + flightId + trackArtifactFilenameSuffix
 }</span>
 
-func IsTrackArtifactFilename(fn string) bool <span class="cov0" title="0">{
+func IsTrackArtifactFilename(fn string) bool <span class="cov8" title="1">{
         base := filepath.Base(fn)
         return strings.HasPrefix(base, trackArtifactFilenamePrefix) &amp;&amp; strings.HasSuffix(base, trackArtifactFilenameSuffix)
 }</span>
@@ -860,7 +1291,7 @@ func (c *FileAeroApi) GetTrackForFlightRef(flightId string) string <span class="
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package aeroapi
+		<pre class="file" id="file13" style="display: none">package aeroapi
 
 import (
         "fmt"
@@ -933,7 +1364,7 @@ func newApiError(what, where string, err error) error <span class="cov8" title="
 }</span>
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package aeroapi
+		<pre class="file" id="file14" style="display: none">package aeroapi
 
 import (
         "log"
@@ -1041,7 +1472,7 @@ func rationalizeBankAngle(bankAngle Degrees) Degrees <span class="cov0" title="0
 }
 </pre>
 		
-		<pre class="file" id="file11" style="display: none">package aeroapi
+		<pre class="file" id="file15" style="display: none">package aeroapi
 
 import (
         "fmt"
@@ -1068,7 +1499,7 @@ func (r *MockArtifactRetriever) Load(requestEndpoint string) ([]byte, error) <sp
 }</span>
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">package persistence
+		<pre class="file" id="file16" style="display: none">package persistence
 
 import (
         "log"
@@ -1124,7 +1555,7 @@ func (fl *FileLoader) load(ur underReader, fnRef string) (contents []byte, err e
 }
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package testfixtures
+		<pre class="file" id="file17" style="display: none">package testfixtures
 
 func NewMockTestAeroApiTrackResponse() string <span class="cov8" title="1">{
         return `
