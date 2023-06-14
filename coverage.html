@@ -65,13 +65,13 @@
 				
 				<option value="file4">github.com/noodnik2/flightvisualizer/internal/kml/builders/common.go (100.0%)</option>
 				
-				<option value="file5">github.com/noodnik2/flightvisualizer/internal/kml/builders/path.go (0.0%)</option>
+				<option value="file5">github.com/noodnik2/flightvisualizer/internal/kml/builders/path.go (100.0%)</option>
 				
 				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/builders/placemark.go (100.0%)</option>
 				
-				<option value="file7">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (0.0%)</option>
+				<option value="file7">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (90.9%)</option>
 				
-				<option value="file8">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (84.0%)</option>
+				<option value="file8">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (89.7%)</option>
 				
 				<option value="file9">github.com/noodnik2/flightvisualizer/internal/os/launchfile.go (0.0%)</option>
 				
@@ -659,14 +659,14 @@ type PathBuilder struct {
     Extrude bool
 }
 
-func (pb *PathBuilder) Name() string <span class="cov0" title="0">{
+func (pb *PathBuilder) Name() string <span class="cov8" title="1">{
     return "Path"
 }</span>
 
-func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov0" title="0">{
+func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
 
     var coordinates []gokml.Coordinate
-    for _, position := range aeroTrackPositions </span><span class="cov0" title="0">{
+    for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
         coordinates = append(coordinates, gokml.Coordinate{
             Lon: position.Longitude,
             Lat: position.Latitude,
@@ -674,12 +674,12 @@ func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct
         })
     }</span>
 
-    <span class="cov0" title="0">lc := func(a uint8) color.RGBA </span><span class="cov0" title="0">{
+    <span class="cov8" title="1">lc := func(a uint8) color.RGBA </span><span class="cov8" title="1">{
         r, g, b, _ := pb.Color.RGBA()
         return color.RGBA{R: uint8(r), G: uint8(g), B: uint8(b), A: a}
     }</span>
 
-    <span class="cov0" title="0">flightStyle := gokml.Style(
+    <span class="cov8" title="1">flightStyle := gokml.Style(
         gokml.LineStyle(
             gokml.Color(lc(127)),
             gokml.Width(3),
@@ -784,21 +784,21 @@ type VectorBuilder struct{}
 
 const vectorArrowRelPath = "images/blue_fast_arrow.png"
 
-func (vb *VectorBuilder) Name() string <span class="cov0" title="0">{
+func (vb *VectorBuilder) Name() string <span class="cov8" title="1">{
         return "Vector"
 }</span>
 
 //go:embed images
 var embeddedImages embed.FS
 
-func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov0" title="0">{
+func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
 
         vectorArrowPngBytes, getErr := getEmbeddedFileContents(embeddedImages, vectorArrowRelPath)
         if getErr != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("can't get embedded file: %v", getErr)
         }</span>
 
-        <span class="cov0" title="0">vectorArrowHref := filepath.Base(vectorArrowRelPath)
+        <span class="cov8" title="1">vectorArrowHref := filepath.Base(vectorArrowRelPath)
         thing := &amp;KmlProduct{
                 Assets: map[string]any{
                         vectorArrowHref: vectorArrowPngBytes,
@@ -808,7 +808,7 @@ func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
         aeroapiMathUtil := &amp;aeroapi.Math{}
         var positionReferences []gokml.Element
 
-        for i := 0; i &lt; len(aeroTrackPositions)-1; i++ </span><span class="cov0" title="0">{
+        for i := 0; i &lt; len(aeroTrackPositions)-1; i++ </span><span class="cov8" title="1">{
                 thisPosition := aeroTrackPositions[i]
                 nextPosition := aeroTrackPositions[i+1]
 
@@ -840,7 +840,7 @@ func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
                 positionReferences = append(positionReferences, imputedPlacemark.getElements()...)
         }</span>
 
-        <span class="cov0" title="0">thing.Root = gokml.Folder(
+        <span class="cov8" title="1">thing.Root = gokml.Folder(
                 gokml.Name("Vector Track"),
                 gokml.Description("Vectors along flight path reflecting performance data"),
         ).
@@ -849,19 +849,19 @@ func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
         return thing, nil</span>
 }
 
-func getEmbeddedFileContents(fs fs.FS, fileName string) ([]byte, error) <span class="cov0" title="0">{
+func getEmbeddedFileContents(fs fs.FS, fileName string) ([]byte, error) <span class="cov8" title="1">{
         arrowFile, openErr := fs.Open(fileName)
         if openErr != nil </span><span class="cov0" title="0">{
                 return nil, openErr
         }</span>
-        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{ _ = arrowFile.Close() }</span>()
+        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{ _ = arrowFile.Close() }</span>()
 
-        <span class="cov0" title="0">buffer := &amp;bytes.Buffer{}
+        <span class="cov8" title="1">buffer := &amp;bytes.Buffer{}
         _, readErr := buffer.ReadFrom(arrowFile)
         if readErr != nil </span><span class="cov0" title="0">{
                 return nil, readErr
         }</span>
-        <span class="cov0" title="0">return buffer.Bytes(), nil</span>
+        <span class="cov8" title="1">return buffer.Bytes(), nil</span>
 }
 
 type styledPlacemark struct {
@@ -874,7 +874,7 @@ type styledPlacemark struct {
         position     aeroapi.Position
 }
 
-func (sp *styledPlacemark) getElements() []gokml.Element <span class="cov0" title="0">{
+func (sp *styledPlacemark) getElements() []gokml.Element <span class="cov8" title="1">{
         return []gokml.Element{
                 gokml.Style(
                         gokml.IconStyle(
@@ -901,7 +901,7 @@ func (sp *styledPlacemark) getElements() []gokml.Element <span class="cov0" titl
         }
 }</span>
 
-func getImputedDescription(geoHeading aeroapi.Degrees, geoGsKnots float64) string <span class="cov0" title="0">{
+func getImputedDescription(geoHeading aeroapi.Degrees, geoGsKnots float64) string <span class="cov8" title="1">{
         return fmt.Sprintf(`&lt;h2&gt;Imputed From Location Change&lt;/h2&gt;
                 &lt;ul&gt;
                         &lt;li&gt;Heading: %.1fº&lt;/li&gt;
@@ -912,7 +912,7 @@ func getImputedDescription(geoHeading aeroapi.Degrees, geoGsKnots float64) strin
         )
 }</span>
 
-func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.Position) string <span class="cov0" title="0">{
+func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.Position) string <span class="cov8" title="1">{
         return fmt.Sprintf(`&lt;h2&gt;Reported by AeroAPI&lt;/h2&gt;
                 &lt;h3&gt;This Location&lt;/h3&gt;
                 &lt;ul&gt;
@@ -980,15 +980,22 @@ type TrackBuilderEnsemble struct {
 
 func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, error) <span class="cov8" title="1">{
 
-        positions := aeroTrack.Positions
-        nPositions := len(positions)
-        var fromTime, toTime *time.Time
-        if nPositions &gt; 0 </span><span class="cov8" title="1">{
-                fromTime = &amp;positions[0].Timestamp
-                toTime = &amp;positions[nPositions-1].Timestamp
+        const cantGenerateTrackForFlightError = "can't generate KML track for flightId(%s)"
+
+        if len(gxt.Builders) == 0 </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf(cantGenerateTrackForFlightError+"; no builders", aeroTrack.FlightId)
         }</span>
 
-        <span class="cov8" title="1">var layerNames []string
+        <span class="cov8" title="1">positions := aeroTrack.Positions
+        nPositions := len(positions)
+        var fromTime, toTime *time.Time
+        if nPositions == 0 </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf(cantGenerateTrackForFlightError+"; has no positions", aeroTrack.FlightId)
+        }</span>
+        <span class="cov8" title="1">fromTime = &amp;positions[0].Timestamp
+        toTime = &amp;positions[nPositions-1].Timestamp
+
+        var layerNames []string
         for _, kmlBuilder := range gxt.Builders </span><span class="cov8" title="1">{
                 layerNames = append(layerNames, kmlBuilder.Name())
         }</span>
@@ -1005,7 +1012,7 @@ func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, err
                         continue</span>
                 }
                 <span class="cov8" title="1">mainDocument.Append(kmlThing.Root)
-                for k, v := range kmlThing.Assets </span><span class="cov0" title="0">{
+                for k, v := range kmlThing.Assets </span><span class="cov8" title="1">{
                         kmlAssets[k] = v
                 }</span>
         }
