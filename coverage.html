@@ -55,11 +55,11 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/noodnik2/flightvisualizer/internal/aeroapi/aerotrack2kml.go (50.0%)</option>
+				<option value="file0">github.com/noodnik2/flightvisualizer/internal/aeroapi/aerotrack2kml.go (54.5%)</option>
 				
 				<option value="file1">github.com/noodnik2/flightvisualizer/internal/config.go (0.0%)</option>
 				
-				<option value="file2">github.com/noodnik2/flightvisualizer/internal/generatetracks.go (40.8%)</option>
+				<option value="file2">github.com/noodnik2/flightvisualizer/internal/generatetracks.go (38.0%)</option>
 				
 				<option value="file3">github.com/noodnik2/flightvisualizer/internal/kml/builders/camera.go (95.0%)</option>
 				
@@ -116,14 +116,13 @@ import (
 
 type TracksConverter struct {
         Verbose     bool
-        TailNumber  string
         CutoffTime  time.Time
         FlightCount int
 }
 
-func (tc *TracksConverter) Convert(aeroApi aeroapi.Api, tracker kml.TrackGenerator) ([]*kml.Track, error) <span class="cov8" title="1">{
+func (tc *TracksConverter) ConvertForTailNumber(aeroApi aeroapi.Api, tracker kml.TrackGenerator, tailNumber string) ([]*kml.Track, error) <span class="cov8" title="1">{
 
-        flightIds, getIdsErr := aeroApi.GetFlightIds(tc.TailNumber, tc.CutoffTime)
+        flightIds, getIdsErr := aeroApi.GetFlightIds(tailNumber, tc.CutoffTime)
         if getIdsErr != nil </span><span class="cov0" title="0">{
                 return nil, getIdsErr
         }</span>
@@ -132,14 +131,9 @@ func (tc *TracksConverter) Convert(aeroApi aeroapi.Api, tracker kml.TrackGenerat
         nFlights := len(flightIds)
         var errorList []error
         for i := 0; i &lt; nFlights; i++ </span><span class="cov8" title="1">{
-                track, getTrackErr := aeroApi.GetTrackForFlightId(flightIds[i])
-                if getTrackErr != nil </span><span class="cov0" title="0">{
-                        errorList = append(errorList, getTrackErr)
-                        continue</span>
-                }
-                <span class="cov8" title="1">kmlTrack, kmlTrackErr := tracker.Generate(track)
-                if kmlTrackErr != nil </span><span class="cov0" title="0">{
-                        errorList = append(errorList, kmlTrackErr)
+                kmlTrack, convertErr := ConvertForFlightId(aeroApi, tracker, flightIds[i])
+                if convertErr != nil </span><span class="cov0" title="0">{
+                        errorList = append(errorList, convertErr)
                         continue</span>
                 }
                 <span class="cov8" title="1">kmlTracks = append(kmlTracks, kmlTrack)
@@ -167,6 +161,18 @@ func (tc *TracksConverter) Convert(aeroApi aeroapi.Api, tracker kml.TrackGenerat
         }
 
         <span class="cov8" title="1">return kmlTracks, nil</span>
+}
+
+func ConvertForFlightId(aeroApi aeroapi.Api, tracker kml.TrackGenerator, flightId string) (*kml.Track, error) <span class="cov8" title="1">{
+        track, getTrackErr := aeroApi.GetTrackForFlightId(flightId)
+        if getTrackErr != nil </span><span class="cov0" title="0">{
+                return nil, getTrackErr
+        }</span>
+        <span class="cov8" title="1">kmlTrack, kmlTrackErr := tracker.Generate(track)
+        if kmlTrackErr != nil </span><span class="cov0" title="0">{
+                return nil, kmlTrackErr
+        }</span>
+        <span class="cov8" title="1">return kmlTrack, nil</span>
 }
 </pre>
 		
@@ -273,6 +279,7 @@ const (
         sourceTypeMultiTrackRemote               // pull a remote "flight ids" document (e.g., from AeroAPI server)
         sourceTypeSingleTrackArtifact            // use a recorded "track" artifact as the source document
         sourceTypeMultiTrackArtifact             // use a recorded "flight ids" artifact as the source document
+        sourceTypeSingleTrackRemote              // pull a remote "flight id" document (e.g., from AeroAPI server)
 )
 
 var TracksLayersSupported = []string{TracksLayerCamera, TracksLayerPath, TracksLayerPlacemark, TracksLayerVector}
@@ -288,6 +295,7 @@ type TracksCommandArgs struct {
         ArtifactsDir     string
         KmlLayers        string
         TailNumber       string
+        FlightNumber     string
         FlightCount      int
         CutoffTime       time.Time
 }
@@ -407,14 +415,22 @@ func (tca TracksCommandArgs) newTrackFactory() (kmlTrackFactory, error) <span cl
         }</span>
 
         <span class="cov8" title="1">switch st </span>{
+
+        case sourceTypeSingleTrackRemote:<span class="cov0" title="0">
+                // pull single track from remote source (e.g., based upon flight number)
+                return singleTrackRemoteFactory(tca), nil</span>
+
         case sourceTypeSingleTrackArtifact:<span class="cov8" title="1">
+                // pull single track from a recorded artifact (e.g., using either / both tail number and/or flight id)
                 return singleTrackArtifactFactory(tca), nil</span>
 
-        case sourceTypeMultiTrackArtifact:<span class="cov8" title="1">
-                return multiTrackArtifactFactory(tca), nil</span>
-
         case sourceTypeMultiTrackRemote:<span class="cov8" title="1">
+                // pull potentially multiple tracks from remote source (e.g., based upon tail number, cutoff time and max flight count)
                 return multiTrackRemoteFactory(tca), nil</span>
+
+        case sourceTypeMultiTrackArtifact:<span class="cov8" title="1">
+                // pull potentially multiple tracks from a recorded artifact (e.g., for tail number potentially having multiple flights)
+                return multiTrackArtifactFactory(tca), nil</span>
         }
 
         <span class="cov0" title="0">return nil, errors.New("can't determine source type")</span>
@@ -422,30 +438,25 @@ func (tca TracksCommandArgs) newTrackFactory() (kmlTrackFactory, error) <span cl
 
 func multiTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
         return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
-
-                var artifactSaver aeroapi.ArtifactSaver
-                if tca.SaveResponses </span><span class="cov0" title="0">{
-                        artifactSaver = &amp;aeroapi.FileAeroApi{ArtifactsDir: tca.getArtifactsDir()}
-                }</span>
-
-                <span class="cov0" title="0">verbose := tca.IsVerbose()
-                aeroApi := &amp;aeroapi.RetrieverSaverApiImpl{
-                        // reading AeroAPI data from live AeroAPI REST API calls
-                        Retriever: &amp;aeroapi.HttpAeroApi{
-                                Verbose: verbose,
-                                ApiKey:  tca.Config.AeroApiKey,
-                                ApiUrl:  tca.Config.AeroApiUrl,
-                        },
-
-                        Saver: artifactSaver,
-                }
                 tc := iaeroapi.TracksConverter{
-                        Verbose:     verbose,
+                        Verbose:     tca.IsVerbose(),
                         FlightCount: tca.FlightCount,
-                        TailNumber:  tca.TailNumber,
                         CutoffTime:  tca.CutoffTime,
                 }
-                return tc.Convert(aeroApi, tracker)</span>
+                return tc.ConvertForTailNumber(newRemoteAeroApi(tca), tracker, tca.TailNumber)
+        }</span>
+}
+
+func singleTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov0" title="0">{
+        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
+                if tca.FlightNumber == "" </span><span class="cov0" title="0">{
+                        return nil, errors.New("no flight number was provided")
+                }</span>
+                <span class="cov0" title="0">kmlTrack, err := iaeroapi.ConvertForFlightId(newRemoteAeroApi(tca), tracker, tca.FlightNumber)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">return []*kml.Track{kmlTrack}, nil</span>
         }
 }
 
@@ -465,10 +476,9 @@ func multiTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory <span clas
                 tc := iaeroapi.TracksConverter{
                         Verbose:     tca.IsVerbose(),
                         FlightCount: tca.FlightCount,
-                        TailNumber:  tca.TailNumber,
                         CutoffTime:  tca.CutoffTime,
                 }
-                return tc.Convert(aeroApi, tracker)</span>
+                return tc.ConvertForTailNumber(aeroApi, tracker, tca.TailNumber)</span>
         }
 }
 
@@ -486,11 +496,33 @@ func singleTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory <span cla
         }
 }
 
+func newRemoteAeroApi(tca TracksCommandArgs) *aeroapi.RetrieverSaverApiImpl <span class="cov0" title="0">{
+        var artifactSaver aeroapi.ArtifactSaver
+        if tca.SaveResponses </span><span class="cov0" title="0">{
+                artifactSaver = &amp;aeroapi.FileAeroApi{ArtifactsDir: tca.getArtifactsDir()}
+        }</span>
+
+        <span class="cov0" title="0">aeroApi := &amp;aeroapi.RetrieverSaverApiImpl{
+                // reading AeroAPI data from live AeroAPI REST API calls
+                Retriever: &amp;aeroapi.HttpAeroApi{
+                        Verbose: tca.IsVerbose(),
+                        ApiKey:  tca.Config.AeroApiKey,
+                        ApiUrl:  tca.Config.AeroApiUrl,
+                },
+
+                Saver: artifactSaver,
+        }
+        return aeroApi</span>
+}
+
 func (tca TracksCommandArgs) getSourceType() (sourceType, error) <span class="cov8" title="1">{
 
         if tca.FromArtifacts == "" </span><span class="cov8" title="1">{
-                return sourceTypeMultiTrackRemote, nil
-        }</span>
+                if tca.FlightNumber != "" </span><span class="cov0" title="0">{
+                        return sourceTypeSingleTrackRemote, nil
+                }</span>
+                <span class="cov8" title="1">return sourceTypeMultiTrackRemote, nil</span>
+        }
 
         <span class="cov8" title="1">if aeroapi.IsTrackArtifactFilename(tca.FromArtifacts) </span><span class="cov8" title="1">{
                 return sourceTypeSingleTrackArtifact, nil
