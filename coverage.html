@@ -627,11 +627,11 @@ func (ctb *CameraBuilder) Build(positions []aeroapi.Position) (*KmlProduct, erro
                                 ),
                                 gokml.Longitude(thisPosition.Longitude),
                                 gokml.Latitude(thisPosition.Latitude),
-                                gokml.Altitude(aeroAlt2Meters(thisPosition.AltAglD100)+cameraHeightFromWheels),
+                                gokml.Altitude(aeroAlt2Meters(thisPosition.AltMslD100)+cameraHeightFromWheels),
                                 gokml.Heading(thisPosition.Heading),
                                 gokml.Tilt(80),
                                 gokml.Roll(-bankAngle),
-                                gokml.AltitudeMode(gokml.AltitudeModeRelativeToGround),
+                                gokml.AltitudeMode(gokml.AltitudeModeAbsolute),
                         )))
                 flyToMode = gokml.GxFlyToModeSmooth</span>
         }
@@ -678,111 +678,111 @@ func aeroAlt2Meters(altD100ft float64) float64 <span class="cov8" title="1">{
 		<pre class="file" id="file5" style="display: none">package builders
 
 import (
-    "image/color"
+        "image/color"
 
-    gokml "github.com/twpayne/go-kml/v3"
+        gokml "github.com/twpayne/go-kml/v3"
 
-    "github.com/noodnik2/flightvisualizer/pkg/aeroapi"
+        "github.com/noodnik2/flightvisualizer/pkg/aeroapi"
 )
 
 // PathBuilder builds the visible "path" track, and optionally its extrusion to the ground
 type PathBuilder struct {
-    Color   color.Color
-    Extrude bool
+        Color   color.Color
+        Extrude bool
 }
 
 func (pb *PathBuilder) Name() string <span class="cov8" title="1">{
-    return "Path"
+        return "Path"
 }</span>
 
 func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
 
-    var coordinates []gokml.Coordinate
-    for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
-        coordinates = append(coordinates, gokml.Coordinate{
-            Lon: position.Longitude,
-            Lat: position.Latitude,
-            Alt: aeroAlt2Meters(position.AltAglD100),
-        })
-    }</span>
+        var coordinates []gokml.Coordinate
+        for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
+                coordinates = append(coordinates, gokml.Coordinate{
+                        Lon: position.Longitude,
+                        Lat: position.Latitude,
+                        Alt: aeroAlt2Meters(position.AltMslD100),
+                })
+        }</span>
 
-    <span class="cov8" title="1">lc := func(a uint8) color.RGBA </span><span class="cov8" title="1">{
-        r, g, b, _ := pb.Color.RGBA()
-        return color.RGBA{R: uint8(r), G: uint8(g), B: uint8(b), A: a}
-    }</span>
+        <span class="cov8" title="1">lc := func(a uint8) color.RGBA </span><span class="cov8" title="1">{
+                r, g, b, _ := pb.Color.RGBA()
+                return color.RGBA{R: uint8(r), G: uint8(g), B: uint8(b), A: a}
+        }</span>
 
-    <span class="cov8" title="1">flightStyle := gokml.Style(
-        gokml.LineStyle(
-            gokml.Color(lc(127)),
-            gokml.Width(3),
-        ),
-        gokml.PolyStyle(gokml.Color(lc(63))),
-    ).WithID("FlightStyle")
+        <span class="cov8" title="1">flightStyle := gokml.Style(
+                gokml.LineStyle(
+                        gokml.Color(lc(127)),
+                        gokml.Width(3),
+                ),
+                gokml.PolyStyle(gokml.Color(lc(63))),
+        ).WithID("FlightStyle")
 
-    lineString := gokml.LineString(
-        gokml.AltitudeMode(gokml.AltitudeModeRelativeToGround),
-        gokml.Extrude(pb.Extrude),
-        gokml.Coordinates(coordinates...),
-    )
+        lineString := gokml.LineString(
+                gokml.AltitudeMode(gokml.AltitudeModeAbsolute),
+                gokml.Extrude(pb.Extrude),
+                gokml.Coordinates(coordinates...),
+        )
 
-    flightLine := gokml.Placemark(
-        gokml.StyleURL("#FlightStyle"),
-        lineString,
-    )
+        flightLine := gokml.Placemark(
+                gokml.StyleURL("#FlightStyle"),
+                lineString,
+        )
 
-    mainFolder := gokml.Folder(
-        gokml.Name("Path Track"),
-        gokml.Description("Visible flight path, optionally extruded to the ground"),
-        flightStyle,
-        flightLine,
-    )
+        mainFolder := gokml.Folder(
+                gokml.Name("Path Track"),
+                gokml.Description("Visible flight path, optionally extruded to the ground"),
+                flightStyle,
+                flightLine,
+        )
 
-    return &amp;KmlProduct{Root: mainFolder}, nil</span>
+        return &amp;KmlProduct{Root: mainFolder}, nil</span>
 }
 </pre>
 		
 		<pre class="file" id="file6" style="display: none">package builders
 
 import (
-    gokml "github.com/twpayne/go-kml/v3"
+        gokml "github.com/twpayne/go-kml/v3"
 
-    "github.com/noodnik2/flightvisualizer/pkg/aeroapi"
+        "github.com/noodnik2/flightvisualizer/pkg/aeroapi"
 )
 
 type PlacemarkBuilder struct{}
 
 func (*PlacemarkBuilder) Name() string <span class="cov8" title="1">{
-    return "Placemark"
+        return "Placemark"
 }</span>
 
 func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
 
-    // - https://github.com/twpayne/go-kml/blob/a1a42dcf7ccb20a4b7b88b5bd61178cc14e050fc/kml_test.go#L870
-    var positions []gokml.Element
+        // - https://github.com/twpayne/go-kml/blob/a1a42dcf7ccb20a4b7b88b5bd61178cc14e050fc/kml_test.go#L870
+        var positions []gokml.Element
 
-    // - https://developers.google.com/kml/documentation/kmlreference#gxtrack
-    for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
-        positions = append(positions, gokml.When(position.Timestamp))
-    }</span>
+        // - https://developers.google.com/kml/documentation/kmlreference#gxtrack
+        for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
+                positions = append(positions, gokml.When(position.Timestamp))
+        }</span>
 
-    // - https://developers.google.com/kml/documentation/kmlreference#gxcoord
-    <span class="cov8" title="1">for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
-        positions = append(positions, gokml.GxCoord(gokml.Coordinate{
-            Lon: position.Longitude,
-            Lat: position.Latitude,
-            Alt: aeroAlt2Meters(position.AltAglD100),
-        }))
-    }</span>
+        // - https://developers.google.com/kml/documentation/kmlreference#gxcoord
+        <span class="cov8" title="1">for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
+                positions = append(positions, gokml.GxCoord(gokml.Coordinate{
+                        Lon: position.Longitude,
+                        Lat: position.Latitude,
+                        Alt: aeroAlt2Meters(position.AltMslD100),
+                }))
+        }</span>
 
-    <span class="cov8" title="1">track := gokml.GxTrack(positions...)
-    placemark := gokml.Placemark(track)
-    root := gokml.Folder(
-        gokml.Name("Placemark Track"),
-        gokml.Description("Flight path track across the ground in a single Placemark"),
-        placemark,
-    )
+        <span class="cov8" title="1">track := gokml.GxTrack(positions...)
+        placemark := gokml.Placemark(track)
+        root := gokml.Folder(
+                gokml.Name("Placemark Track"),
+                gokml.Description("Flight path track across the ground in a single Placemark"),
+                placemark,
+        )
 
-    return &amp;KmlProduct{Root: root}, nil</span>
+        return &amp;KmlProduct{Root: root}, nil</span>
 }
 </pre>
 		
@@ -920,12 +920,12 @@ func (sp *styledPlacemark) getElements() []gokml.Element <span class="cov8" titl
                 gokml.Placemark(
                         gokml.StyleURL("#"+sp.styleName),
                         gokml.Point(
-                                gokml.AltitudeMode(gokml.AltitudeModeRelativeToGround),
+                                gokml.AltitudeMode(gokml.AltitudeModeAbsolute),
                                 gokml.Coordinates(
                                         gokml.Coordinate{
                                                 Lon: sp.position.Longitude,
                                                 Lat: sp.position.Latitude,
-                                                Alt: aeroAlt2Meters(sp.position.AltAglD100),
+                                                Alt: aeroAlt2Meters(sp.position.AltMslD100),
                                         },
                                 ),
                         ),
@@ -964,12 +964,12 @@ func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.
                 &lt;/ul&gt;`,
                 thisPosition.Timestamp.Format(time.RFC3339),
                 []float64{thisPosition.Latitude, thisPosition.Longitude},
-                thisPosition.AltAglD100*100,
+                thisPosition.AltMslD100*100,
                 thisPosition.Heading,
                 thisPosition.GsKnots,
                 thisPosition.Timestamp.Format(time.RFC3339),
                 []float64{nextPosition.Latitude, nextPosition.Longitude},
-                nextPosition.AltAglD100*100,
+                nextPosition.AltMslD100*100,
                 thisPosition.Heading,
                 thisPosition.GsKnots,
         )
@@ -1141,7 +1141,11 @@ type Track struct {
 }
 
 type Position struct {
-        AltAglD100 float64   `json:"altitude"`    // feet / 100 (AGL)
+        // 230811 Changed "AltAglD100" to "AltMslD100" per updated understanding
+        // based upon post: "https://discussions.flightaware.com/t/aero-api-altitude/82883/4"
+        // which reads: "None of our aircraft altitudes will ever be reported in AGL, if that helps."
+        // and also based upon observed results for Virgin Galactic flight
+        AltMslD100 float64   `json:"altitude"`    // feet / 100 (MSL)
         GsKnots    float64   `json:"groundspeed"` // knots
         Heading    float64   `json:"heading"`     // 0..359
         Latitude   float64   `json:"latitude"`    // -90..90
