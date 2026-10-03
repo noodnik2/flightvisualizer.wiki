@@ -3,7 +3,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-		<title>aeroapi: Go Coverage Report</title>
+		<title>cmd: Go Coverage Report</title>
 		<style>
 			body {
 				background: black;
@@ -55,41 +55,49 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/noodnik2/flightvisualizer/internal/aeroapi/aerotrack2kml.go (54.5%)</option>
+				<option value="file0">github.com/noodnik2/flightvisualizer/cmd/config.go (0.0%)</option>
 				
-				<option value="file1">github.com/noodnik2/flightvisualizer/internal/config.go (0.0%)</option>
+				<option value="file1">github.com/noodnik2/flightvisualizer/cmd/root.go (0.0%)</option>
 				
-				<option value="file2">github.com/noodnik2/flightvisualizer/internal/generatetracks.go (38.0%)</option>
+				<option value="file2">github.com/noodnik2/flightvisualizer/cmd/tracks.go (0.0%)</option>
 				
-				<option value="file3">github.com/noodnik2/flightvisualizer/internal/kml/builders/camera.go (95.0%)</option>
+				<option value="file3">github.com/noodnik2/flightvisualizer/internal/aeroapi/aerotrack2kml.go (54.5%)</option>
 				
-				<option value="file4">github.com/noodnik2/flightvisualizer/internal/kml/builders/common.go (100.0%)</option>
+				<option value="file4">github.com/noodnik2/flightvisualizer/internal/config.go (0.0%)</option>
 				
-				<option value="file5">github.com/noodnik2/flightvisualizer/internal/kml/builders/path.go (100.0%)</option>
+				<option value="file5">github.com/noodnik2/flightvisualizer/internal/generatetracks.go (34.6%)</option>
 				
-				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/builders/placemark.go (100.0%)</option>
+				<option value="file6">github.com/noodnik2/flightvisualizer/internal/kml/builders/camera.go (97.3%)</option>
 				
-				<option value="file7">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (90.9%)</option>
+				<option value="file7">github.com/noodnik2/flightvisualizer/internal/kml/builders/common.go (100.0%)</option>
 				
-				<option value="file8">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (89.7%)</option>
+				<option value="file8">github.com/noodnik2/flightvisualizer/internal/kml/builders/path.go (100.0%)</option>
 				
-				<option value="file9">github.com/noodnik2/flightvisualizer/internal/os/launchfile.go (0.0%)</option>
+				<option value="file9">github.com/noodnik2/flightvisualizer/internal/kml/builders/placemark.go (100.0%)</option>
 				
-				<option value="file10">github.com/noodnik2/flightvisualizer/internal/persistence/kmzsaver.go (0.0%)</option>
+				<option value="file10">github.com/noodnik2/flightvisualizer/internal/kml/builders/vector.go (96.3%)</option>
 				
-				<option value="file11">github.com/noodnik2/flightvisualizer/pkg/aeroapi/api.go (78.0%)</option>
+				<option value="file11">github.com/noodnik2/flightvisualizer/internal/kml/kmltrack.go (93.0%)</option>
 				
-				<option value="file12">github.com/noodnik2/flightvisualizer/pkg/aeroapi/fileapi.go (95.7%)</option>
+				<option value="file12">github.com/noodnik2/flightvisualizer/internal/os/launchfile.go (0.0%)</option>
 				
-				<option value="file13">github.com/noodnik2/flightvisualizer/pkg/aeroapi/httpapi.go (66.7%)</option>
+				<option value="file13">github.com/noodnik2/flightvisualizer/internal/persistence/kmzsaver.go (0.0%)</option>
 				
-				<option value="file14">github.com/noodnik2/flightvisualizer/pkg/aeroapi/math.go (36.1%)</option>
+				<option value="file14">github.com/noodnik2/flightvisualizer/main.go (0.0%)</option>
 				
-				<option value="file15">github.com/noodnik2/flightvisualizer/pkg/aeroapi/mockretriever.go (100.0%)</option>
+				<option value="file15">github.com/noodnik2/flightvisualizer/pkg/aeroapi/api.go (78.0%)</option>
 				
-				<option value="file16">github.com/noodnik2/flightvisualizer/pkg/persistence/fileio.go (100.0%)</option>
+				<option value="file16">github.com/noodnik2/flightvisualizer/pkg/aeroapi/fileapi.go (95.7%)</option>
 				
-				<option value="file17">github.com/noodnik2/flightvisualizer/testfixtures/mockaeroapi.go (100.0%)</option>
+				<option value="file17">github.com/noodnik2/flightvisualizer/pkg/aeroapi/httpapi.go (66.7%)</option>
+				
+				<option value="file18">github.com/noodnik2/flightvisualizer/pkg/aeroapi/math.go (52.9%)</option>
+				
+				<option value="file19">github.com/noodnik2/flightvisualizer/pkg/aeroapi/mockretriever.go (100.0%)</option>
+				
+				<option value="file20">github.com/noodnik2/flightvisualizer/pkg/persistence/fileio.go (100.0%)</option>
+				
+				<option value="file21">github.com/noodnik2/flightvisualizer/testfixtures/mockaeroapi.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -103,7 +111,342 @@
 		</div>
 		<div id="content">
 		
-		<pre class="file" id="file0" style="display: none">package aeroapi
+		<pre class="file" id="file0" style="display: none">package cmd
+
+import (
+        "errors"
+        "fmt"
+        "log"
+        "os"
+        "path/filepath"
+
+        "github.com/noodnik2/configurator"
+        "github.com/spf13/cobra"
+
+        "github.com/noodnik2/flightvisualizer/internal"
+)
+
+func init() {
+        <span class="cov0" title="0">rootCmd.AddCommand(configCmd)
+        configCmd.AddCommand(editConfigCmd)
+</span>}
+
+var configCmd = &amp;cobra.Command{
+        Use:     "config",
+        Short:   "Shows current configuration",
+        Version: rootCmd.Version,
+        RunE: func(cmd *cobra.Command, args []string) (returnErr error) {
+
+                <span class="cov0" title="0">if cmd.Flags().NArg() != 0 </span>{
+                        <span class="cov0" title="0">return errors.New("invalid syntax")
+</span>                }
+
+                <span class="cov0" title="0">var configFilename string
+                if configFilename, returnErr = getArgs(cmd); returnErr == nil </span>{
+                        <span class="cov0" title="0">cmd.SilenceUsage = true
+                        returnErr = showConfig(configFilename)
+</span>                }
+
+                <span class="cov0" title="0">return</span>
+        },
+}
+
+var editConfigCmd = &amp;cobra.Command{
+        Use:     "edit",
+        Short:   "Edits current configuration",
+        Version: rootCmd.Version,
+        RunE: func(cmd *cobra.Command, args []string) (returnErr error) {
+
+                <span class="cov0" title="0">var configFilename string
+                if configFilename, returnErr = getArgs(cmd); returnErr == nil </span>{
+                        <span class="cov0" title="0">cmd.SilenceUsage = true
+                        if returnErr = editConfig(configFilename); returnErr == nil </span>{
+                                <span class="cov0" title="0">returnErr = showConfig(configFilename)
+</span>                        }
+                }
+
+                <span class="cov0" title="0">return</span>
+        },
+}
+
+func getArgs(cmd *cobra.Command) (configFilename string, returnErr error) {
+        <span class="cov0" title="0">var verbose bool
+        if verbose, returnErr = cmd.Flags().GetBool(cmdFlagRootVerbose); returnErr == nil </span>{
+                <span class="cov0" title="0">configFilename = internal.GetConfigFilename(verbose)
+</span>        }
+        <span class="cov0" title="0">return</span>
+}
+
+func showConfig(configFilename string) (returnErr error) {
+
+        <span class="cov0" title="0">var config internal.Config
+        if loadConfigErr := configurator.LoadConfig(configFilename, &amp;config); loadConfigErr != nil </span>{
+                <span class="cov0" title="0">log.Printf("NOTE: %v\n", loadConfigErr)
+</span>        }
+
+        <span class="cov0" title="0">var items []configurator.ConfigEnvItem
+        items, returnErr = configurator.GetConfigEnvItems(config)
+        if returnErr != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+
+        <span class="cov0" title="0">log.Printf("INFO: current configuration:\n")
+        for _, configItem := range items </span>{
+                <span class="cov0" title="0">var val any
+                if configItem.Secret != "" </span>{
+                        <span class="cov0" title="0">val = "*******"
+</span>                } else {
+                        <span class="cov0" title="0">val = configItem.Val
+</span>                }
+                <span class="cov0" title="0">log.Printf("%s: %v\n", configItem.Name, val)</span>
+        }
+        <span class="cov0" title="0">return</span>
+}
+
+func editConfig(configFilename string) (returnErr error) {
+
+        <span class="cov0" title="0">configDir := filepath.Dir(configFilename)
+        if _, configDirErr := os.Stat(configDir); configDirErr != nil </span>{
+                <span class="cov0" title="0">return fmt.Errorf("config file directory(%s) not found", configDir)
+</span>        }
+
+        <span class="cov0" title="0">var config internal.Config
+        if loadConfigErr := configurator.LoadConfig(configFilename, &amp;config); loadConfigErr != nil </span>{
+                <span class="cov0" title="0">log.Printf("NOTE: %v\n", loadConfigErr)
+</span>        }
+
+        <span class="cov0" title="0">log.Printf("INFO: editing configuration:\n")
+        if returnErr = configurator.EditConfig(&amp;config); returnErr != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+
+        <span class="cov0" title="0">log.Printf("INFO: saving configuration\n")
+        returnErr = configurator.SaveConfig(configFilename, config)
+        return</span>
+}</pre>
+		
+		<pre class="file" id="file1" style="display: none">package cmd
+
+import (
+        "errors"
+        "fmt"
+        "log"
+        "os"
+        "runtime/debug"
+
+        "github.com/spf13/cobra"
+
+        "github.com/noodnik2/flightvisualizer/internal"
+)
+
+var Version = "v0.0.2"
+
+var rootCmd = &amp;cobra.Command{
+        Use:     os.Args[0],
+        Short:   "Flight Visualizer CLI",
+        Long:    `Generates visualizations of flight data`,
+        Version: fmt.Sprintf("%s %s", Version, internal.GetBuildVcsVersion()),
+        CompletionOptions: cobra.CompletionOptions{
+                HiddenDefaultCmd: true,
+        },
+        RunE: func(cmd *cobra.Command, args []string) error {
+
+                <span class="cov0" title="0">debugFlag, debugFlagErr := cmd.Flags().GetBool(cmdFlagRootDebug)
+                if debugFlagErr != nil </span>{
+                        <span class="cov0" title="0">return debugFlagErr
+</span>                }
+
+                <span class="cov0" title="0">if debugFlag </span>{
+                        <span class="cov0" title="0">info, ok := debug.ReadBuildInfo()
+                        if !ok </span>{
+                                <span class="cov0" title="0">cmd.SilenceUsage = true
+                                return fmt.Errorf("no build info available")
+</span>                        }
+                        <span class="cov0" title="0">log.Printf("GetBuildInfo(%v)\n", info)
+                        return nil</span>
+                }
+
+                <span class="cov0" title="0">return errors.New("invalid syntax")</span>
+        },
+}
+
+func Execute() {
+        <span class="cov0" title="0">err := rootCmd.Execute()
+        if err != nil </span>{
+                // err has already been presented to the user, if needed
+                <span class="cov0" title="0">os.Exit(1)
+</span>        }
+}
+
+const cmdFlagRootVerbose = "verbose"
+const cmdFlagRootDebug = "debug"
+
+func init() {
+        <span class="cov0" title="0">rootCmd.PersistentFlags().BoolP(cmdFlagRootVerbose, "v", false, "Enables 'verbose' operation")
+        rootCmd.PersistentFlags().BoolP(cmdFlagRootDebug, "d", false, "Enables 'debug' operation")
+</span>}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package cmd
+
+import (
+        "errors"
+        "fmt"
+        "github.com/noodnik2/configurator"
+        "log"
+        "strings"
+        "time"
+
+        "github.com/spf13/cobra"
+
+        "github.com/noodnik2/flightvisualizer/internal"
+)
+
+const cmdFlagTracksTailNumber = "tailNumber"
+const cmdFlagTracksFlightNumber = "flightNumber"
+const cmdFlagTracksFromArtifacts = "fromArtifacts"
+const cmdFlagTracksSaveArtifacts = "saveArtifacts"
+const cmdFlagTracksNoBanking = "noBanking"
+const cmdFlagTracksLaunch = "launch"
+const cmdFlagTracksLayers = "layers"
+const cmdFlagTracksArtifactsDir = "artifactsDir"
+const cmdFlagTracksCutoffTime = "cutoffTime"
+const cmdFlagTracksFlightCount = "flightCount"
+
+var cmdFlagTracksLayersDefault = []string{internal.TracksLayerCamera, internal.TracksLayerPath, internal.TracksLayerVector}
+
+func init() {
+        <span class="cov0" title="0">rootCmd.AddCommand(tracksCmd)
+        tracksCmd.Flags().StringP(cmdFlagTracksArtifactsDir, "a", "", "Directory to save or load artifacts")
+        tracksCmd.Flags().BoolP(cmdFlagTracksNoBanking, "b", false, "Disable banking heuristic calculations")
+        tracksCmd.Flags().IntP(cmdFlagTracksFlightCount, "c", 0, "Count of (most recent) flights to consider (0=unlimited)")
+        tracksCmd.Flags().StringP(cmdFlagTracksFromArtifacts, "f", "", "Use saved responses instead of querying AeroAPI")
+        tracksCmd.Flags().StringP(cmdFlagTracksFlightNumber, "i", "", "Flight number identifier")
+        tracksCmd.Flags().StringP(cmdFlagTracksLayers, "l", strings.Join(cmdFlagTracksLayersDefault, ","), "Layer(s) of the KML depiction to create")
+        tracksCmd.Flags().StringP(cmdFlagTracksTailNumber, "n", "", "Tail number identifier")
+        tracksCmd.Flags().BoolP(cmdFlagTracksLaunch, "o", false, "Open the KML visualization of the most recent flight retrieved")
+        tracksCmd.Flags().BoolP(cmdFlagTracksSaveArtifacts, "s", false, "Save responses from AeroAPI requests")
+        tracksCmd.Flags().StringP(cmdFlagTracksCutoffTime, "t", "", "Cut off time for flight(s) to consider")
+</span>}
+
+var tracksCmd = &amp;cobra.Command{
+        Use:     "tracks",
+        Short:   "Visualizes flight tracks",
+        Long:    `Generates KML visualizations of flight track logs retrieved from FlightAware's AeroAPI`,
+        Version: rootCmd.Version,
+        RunE: func(cmd *cobra.Command, args []string) error {
+
+                <span class="cov0" title="0">cmdArgs, parseErr := parseArgs(cmd)
+                if parseErr != nil </span>{
+                        <span class="cov0" title="0">return parseErr
+</span>                }
+
+                <span class="cov0" title="0">cmd.SilenceUsage = true
+</span>
+                <span class="cov0" title="0">if configErr := configurator.LoadConfig(internal.GetConfigFilename(cmdArgs.IsVerbose()), &amp;cmdArgs.Config); configErr != nil </span>{
+                        <span class="cov0" title="0">return configErr
+</span>                }
+
+                <span class="cov0" title="0">return cmdArgs.GenerateTracks()</span>
+        },
+}
+
+func parseArgs(cmd *cobra.Command) (cmdArgs internal.TracksCommandArgs, err error) {
+
+        <span class="cov0" title="0">if cmd.Flags().NFlag() == 0 || cmd.Flags().NArg() != 0 </span>{
+                <span class="cov0" title="0">err = errors.New("invalid syntax")
+                return
+</span>        }
+
+        <span class="cov0" title="0">if cmdArgs.VerboseOperation, err = cmd.Flags().GetBool(cmdFlagRootVerbose); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.DebugOperation, err = cmd.Flags().GetBool(cmdFlagRootDebug); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.LaunchFirstKml, err = cmd.Flags().GetBool(cmdFlagTracksLaunch); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.NoBanking, err = cmd.Flags().GetBool(cmdFlagTracksNoBanking); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.SaveResponses, err = cmd.Flags().GetBool(cmdFlagTracksSaveArtifacts); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+
+        <span class="cov0" title="0">if cmdArgs.TailNumber, err = cmd.Flags().GetString(cmdFlagTracksTailNumber); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.FlightNumber, err = cmd.Flags().GetString(cmdFlagTracksFlightNumber); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.FromArtifacts, err = cmd.Flags().GetString(cmdFlagTracksFromArtifacts); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.ArtifactsDir, err = cmd.Flags().GetString(cmdFlagTracksArtifactsDir); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cmdArgs.KmlLayers, err = cmd.Flags().GetString(cmdFlagTracksLayers); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">var cutoffTimeString string
+        if cutoffTimeString, err = cmd.Flags().GetString(cmdFlagTracksCutoffTime); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov0" title="0">if cutoffTimeString != "" </span>{
+                <span class="cov0" title="0">var toTime time.Time
+                if toTime, err = time.Parse(time.RFC3339, cutoffTimeString); err != nil </span>{
+                        <span class="cov0" title="0">return
+</span>                }
+                <span class="cov0" title="0">cmdArgs.CutoffTime = toTime</span>
+        }
+
+        <span class="cov0" title="0">if cmdArgs.FlightCount, err = cmd.Flags().GetInt(cmdFlagTracksFlightCount); err != nil </span>{
+                <span class="cov0" title="0">return
+</span>        }
+
+        <span class="cov0" title="0">if cmdArgs.TailNumber == "" &amp;&amp; cmdArgs.FlightNumber == "" &amp;&amp; cmdArgs.FromArtifacts == "" </span>{
+                <span class="cov0" title="0">err = fmt.Errorf("required option missing; one of {'%s', '%s', '%s'} required",
+                        cmdFlagTracksTailNumber, cmdFlagTracksFlightNumber, cmdFlagTracksFromArtifacts)
+                return
+</span>        }
+
+        // warn user of implications of option combinations by invoking knowledge of downstream semantics
+        <span class="cov0" title="0">if cmdArgs.FromArtifacts != "" </span>{
+                <span class="cov0" title="0">if cmdArgs.SaveResponses </span>{ // no reason to save artifacts when we're reading from artifacts
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFromArtifacts, cmdFlagTracksSaveArtifacts)
+</span>                }
+                <span class="cov0" title="0">if cmdArgs.TailNumber != "" </span>{ // tail number is inherent to saved artifact being used
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFromArtifacts, cmdFlagTracksTailNumber)
+</span>                }
+                <span class="cov0" title="0">if cmdArgs.FlightNumber != "" </span>{ // flight number is inherent to saved artifact being used
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFromArtifacts, cmdFlagTracksFlightNumber)
+</span>                }
+                <span class="cov0" title="0">if !cmdArgs.CutoffTime.IsZero() </span>{ // cutoff time is inherent to saved artifact being used
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFromArtifacts, cmdFlagTracksCutoffTime)
+</span>                }
+        }
+        <span class="cov0" title="0">if cmdArgs.FlightNumber != "" </span>{
+                <span class="cov0" title="0">if cmdArgs.TailNumber != "" </span>{ // tail number is inherent to the identified flight
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFlightNumber, cmdFlagTracksTailNumber)
+</span>                }
+                <span class="cov0" title="0">if !cmdArgs.CutoffTime.IsZero() </span>{ // cutoff time is inherent to the identified flight
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFlightNumber, cmdFlagTracksCutoffTime)
+</span>                }
+                <span class="cov0" title="0">if cmdArgs.FlightCount != 0 </span>{ // flight count is inherent to the identified flight
+                        <span class="cov0" title="0">incompatibleOptions(cmdFlagTracksFlightNumber, cmdFlagTracksFlightCount)
+</span>                }
+        }
+
+        <span class="cov0" title="0">return</span>
+}
+
+func incompatibleOptions(option1, option2 string) {
+        <span class="cov0" title="0">log.Printf("NOTE: ignoring '%s' option; incompatible with '%s'\n", option1, option2)
+</span>}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package aeroapi
 
 import (
         "errors"
@@ -120,63 +463,63 @@ type TracksConverter struct {
         FlightCount int
 }
 
-func (tc *TracksConverter) ConvertForTailNumber(aeroApi aeroapi.Api, tracker kml.TrackGenerator, tailNumber string) ([]*kml.Track, error) <span class="cov8" title="1">{
+func (tc *TracksConverter) ConvertForTailNumber(aeroApi aeroapi.Api, tracker kml.TrackGenerator, tailNumber string) ([]*kml.Track, error) {
 
-        flightIds, getIdsErr := aeroApi.GetFlightIds(tailNumber, tc.CutoffTime)
-        if getIdsErr != nil </span><span class="cov0" title="0">{
-                return nil, getIdsErr
-        }</span>
+        <span class="cov8" title="1">flightIds, getIdsErr := aeroApi.GetFlightIds(tailNumber, tc.CutoffTime)
+        if getIdsErr != nil </span>{
+                <span class="cov0" title="0">return nil, getIdsErr
+</span>        }
 
         <span class="cov8" title="1">var kmlTracks []*kml.Track
         nFlights := len(flightIds)
         var errorList []error
-        for i := 0; i &lt; nFlights; i++ </span><span class="cov8" title="1">{
-                kmlTrack, convertErr := ConvertForFlightId(aeroApi, tracker, flightIds[i])
-                if convertErr != nil </span><span class="cov0" title="0">{
-                        errorList = append(errorList, convertErr)
+        for i := 0; i &lt; nFlights; i++ </span>{
+                <span class="cov8" title="1">kmlTrack, convertErr := ConvertForFlightId(aeroApi, tracker, flightIds[i])
+                if convertErr != nil </span>{
+                        <span class="cov0" title="0">errorList = append(errorList, convertErr)
                         continue</span>
                 }
                 <span class="cov8" title="1">kmlTracks = append(kmlTracks, kmlTrack)
-                if tc.FlightCount != 0 &amp;&amp; len(kmlTracks) == tc.FlightCount </span><span class="cov8" title="1">{
+                if tc.FlightCount != 0 &amp;&amp; len(kmlTracks) == tc.FlightCount </span>{
                         // presumes the user's preferred flights are first in the list
-                        break</span>
+                        <span class="cov8" title="1">break</span>
                 }
         }
-        <span class="cov8" title="1">if errorList != nil </span><span class="cov0" title="0">{
-                verboseMessagePrinter := func(mt string) </span><span class="cov0" title="0">{
-                        if tc.Verbose </span><span class="cov0" title="0">{
-                                for _, err := range errorList </span><span class="cov0" title="0">{
-                                        log.Printf("%s: %s\n", mt, err)
-                                }</span>
-                        } else<span class="cov0" title="0"> {
-                                log.Printf("NOTE: not all tracks were generated; use 'verbose' for more detail\n")
-                        }</span>
+        <span class="cov8" title="1">if errorList != nil </span>{
+                <span class="cov0" title="0">verboseMessagePrinter := func(mt string) </span>{
+                        <span class="cov0" title="0">if tc.Verbose </span>{
+                                <span class="cov0" title="0">for _, err := range errorList </span>{
+                                        <span class="cov0" title="0">log.Printf("%s: %s\n", mt, err)
+</span>                                }
+                        } else {
+                                <span class="cov0" title="0">log.Printf("NOTE: not all tracks were generated; use 'verbose' for more detail\n")
+</span>                        }
                 }
                 <span class="cov0" title="0">nGenerated := len(kmlTracks)
-                if nGenerated == 0 </span><span class="cov0" title="0">{
-                        verboseMessagePrinter("ERROR")
+                if nGenerated == 0 </span>{
+                        <span class="cov0" title="0">verboseMessagePrinter("ERROR")
                         return nil, errors.New("error(s) encountered generating KML visualization(s)")
-                }</span>
+</span>                }
                 <span class="cov0" title="0">verboseMessagePrinter("INFO")</span>
         }
 
         <span class="cov8" title="1">return kmlTracks, nil</span>
 }
 
-func ConvertForFlightId(aeroApi aeroapi.Api, tracker kml.TrackGenerator, flightId string) (*kml.Track, error) <span class="cov8" title="1">{
-        track, getTrackErr := aeroApi.GetTrackForFlightId(flightId)
-        if getTrackErr != nil </span><span class="cov0" title="0">{
-                return nil, getTrackErr
-        }</span>
+func ConvertForFlightId(aeroApi aeroapi.Api, tracker kml.TrackGenerator, flightId string) (*kml.Track, error) {
+        <span class="cov8" title="1">track, getTrackErr := aeroApi.GetTrackForFlightId(flightId)
+        if getTrackErr != nil </span>{
+                <span class="cov0" title="0">return nil, getTrackErr
+</span>        }
         <span class="cov8" title="1">kmlTrack, kmlTrackErr := tracker.Generate(track)
-        if kmlTrackErr != nil </span><span class="cov0" title="0">{
-                return nil, kmlTrackErr
-        }</span>
+        if kmlTrackErr != nil </span>{
+                <span class="cov0" title="0">return nil, kmlTrackErr
+</span>        }
         <span class="cov8" title="1">return kmlTrack, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file1" style="display: none">package internal
+		<pre class="file" id="file4" style="display: none">package internal
 
 import (
         "fmt"
@@ -200,42 +543,42 @@ const (
         configFile               = ".config/fviz"
 )
 
-func GetConfigFilename(verbose bool) string <span class="cov0" title="0">{
-        if userConfigFilename := os.Getenv(userConfigFilenameEnvVar); userConfigFilename != "" </span><span class="cov0" title="0">{
-                return userConfigFilename
-        }</span>
+func GetConfigFilename(verbose bool) string {
+        <span class="cov0" title="0">if userConfigFilename := os.Getenv(userConfigFilenameEnvVar); userConfigFilename != "" </span>{
+                <span class="cov0" title="0">return userConfigFilename
+</span>        }
         <span class="cov0" title="0">const homeDirEnvVarName = "HOME"
         _, ok := os.LookupEnv(homeDirEnvVarName)
-        if !ok </span><span class="cov0" title="0">{
-                log.Printf("NOTE: '%s' environment variable not found\n", homeDirEnvVarName)
-        }</span>
+        if !ok </span>{
+                <span class="cov0" title="0">log.Printf("NOTE: '%s' environment variable not found\n", homeDirEnvVarName)
+</span>        }
         <span class="cov0" title="0">homeDir := os.Getenv(homeDirEnvVarName)
         configFilename := filepath.Join(homeDir, configFile)
-        if verbose </span><span class="cov0" title="0">{
-                log.Printf("INFO: config file location is '%s'\n", configFilename)
-        }</span>
+        if verbose </span>{
+                <span class="cov0" title="0">log.Printf("INFO: config file location is '%s'\n", configFilename)
+</span>        }
         <span class="cov0" title="0">return configFilename</span>
 }
 
-func GetBuildVcsVersion() string <span class="cov0" title="0">{
+func GetBuildVcsVersion() string {
 
-        info, ok := debug.ReadBuildInfo()
-        if !ok </span><span class="cov0" title="0">{
-                return "unknown"
-        }</span>
+        <span class="cov0" title="0">info, ok := debug.ReadBuildInfo()
+        if !ok </span>{
+                <span class="cov0" title="0">return "unknown"
+</span>        }
 
         <span class="cov0" title="0">var vcsRevision, vcsTime, vcsModified string
-
-        for _, kv := range info.Settings </span><span class="cov0" title="0">{
-                switch kv.Key </span>{
-                case "vcs.revision":<span class="cov0" title="0">
-                        vcsRevision = kv.Value</span>
-                case "vcs.time":<span class="cov0" title="0">
-                        vcsTime = kv.Value</span>
-                case "vcs.modified":<span class="cov0" title="0">
-                        if kv.Value == "true" </span><span class="cov0" title="0">{
-                                vcsModified = " (modified)"
-                        }</span>
+</span>
+        <span class="cov0" title="0">for _, kv := range info.Settings </span>{
+                <span class="cov0" title="0">switch kv.Key </span>{
+                case "vcs.revision":
+                        <span class="cov0" title="0">vcsRevision = kv.Value</span>
+                case "vcs.time":
+                        <span class="cov0" title="0">vcsTime = kv.Value</span>
+                case "vcs.modified":
+                        <span class="cov0" title="0">if kv.Value == "true" </span>{
+                                <span class="cov0" title="0">vcsModified = " (modified)"
+</span>                        }
                 }
         }
 
@@ -243,7 +586,7 @@ func GetBuildVcsVersion() string <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file2" style="display: none">package internal
+		<pre class="file" id="file5" style="display: none">package internal
 
 import (
         "errors"
@@ -300,98 +643,98 @@ type TracksCommandArgs struct {
         CutoffTime       time.Time
 }
 
-func (tca TracksCommandArgs) GenerateTracks() error <span class="cov0" title="0">{
+func (tca TracksCommandArgs) GenerateTracks() error {
 
-        kmlGenerator, getKmlGeneratorErr := tca.newKmlTrackGenerator(strings.Split(tca.KmlLayers, ","))
-        if getKmlGeneratorErr != nil </span><span class="cov0" title="0">{
-                return getKmlGeneratorErr
-        }</span>
+        <span class="cov0" title="0">kmlGenerator, getKmlGeneratorErr := tca.newKmlTrackGenerator(strings.Split(tca.KmlLayers, ","))
+        if getKmlGeneratorErr != nil </span>{
+                <span class="cov0" title="0">return getKmlGeneratorErr
+</span>        }
 
         <span class="cov0" title="0">trackFactory, trackFactoryErr := tca.newTrackFactory()
-        if trackFactoryErr != nil </span><span class="cov0" title="0">{
-                return fmt.Errorf("no KML track factory could be created: %v", trackFactoryErr)
-        }</span>
+        if trackFactoryErr != nil </span>{
+                <span class="cov0" title="0">return fmt.Errorf("no KML track factory could be created: %v", trackFactoryErr)
+</span>        }
         <span class="cov0" title="0">kmlTracks, generateKmlTracksErr := trackFactory(kmlGenerator)
-        if generateKmlTracksErr != nil </span><span class="cov0" title="0">{
-                return generateKmlTracksErr
-        }</span>
+        if generateKmlTracksErr != nil </span>{
+                <span class="cov0" title="0">return generateKmlTracksErr
+</span>        }
 
         <span class="cov0" title="0">firstKmlFilename, saveKmlErr := tca.saveKmlTracks(kmlTracks, kmlGenerator.Name)
-        if saveKmlErr != nil </span><span class="cov0" title="0">{
-                return saveKmlErr
-        }</span>
+        if saveKmlErr != nil </span>{
+                <span class="cov0" title="0">return saveKmlErr
+</span>        }
 
         // if indicated, "launch" the (first of the) generated KML visualization(s)
-        <span class="cov0" title="0">if tca.LaunchFirstKml &amp;&amp; firstKmlFilename != "" </span><span class="cov0" title="0">{
-                log.Printf("INFO: Launching '%s'\n", firstKmlFilename)
-                if openErr := ios.LaunchFile(firstKmlFilename); openErr != nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("error returned from launching(%s): %v", firstKmlFilename, openErr)
-                }</span>
+        <span class="cov0" title="0">if tca.LaunchFirstKml &amp;&amp; firstKmlFilename != "" </span>{
+                <span class="cov0" title="0">log.Printf("INFO: Launching '%s'\n", firstKmlFilename)
+                if openErr := ios.LaunchFile(firstKmlFilename); openErr != nil </span>{
+                        <span class="cov0" title="0">return fmt.Errorf("error returned from launching(%s): %v", firstKmlFilename, openErr)
+</span>                }
         }
 
         <span class="cov0" title="0">return nil</span>
 }
 
-func (tca TracksCommandArgs) saveKmlTracks(kmlTracks []*kml.Track, kmlLayersUi string) (string, error) <span class="cov8" title="1">{
-        nKmlDocs := len(kmlTracks)
-        if tca.IsVerbose() || nKmlDocs &gt; 1 </span><span class="cov0" title="0">{
-                log.Printf("INFO: writing %d %s KML document(s)\n", nKmlDocs, kmlLayersUi)
-        }</span>
+func (tca TracksCommandArgs) saveKmlTracks(kmlTracks []*kml.Track, kmlLayersUi string) (string, error) {
+        <span class="cov8" title="1">nKmlDocs := len(kmlTracks)
+        if tca.IsVerbose() || nKmlDocs &gt; 1 </span>{
+                <span class="cov0" title="0">log.Printf("INFO: writing %d %s KML document(s)\n", nKmlDocs, kmlLayersUi)
+</span>        }
 
         // save the KML document(s) produced along with their asset(s) as `.kmz` file(s)
         <span class="cov8" title="1">var firstKmlFilename string
-        for _, aeroKml := range kmlTracks </span><span class="cov0" title="0">{
-                kmzSaver := &amp;persistence.KmzSaver{
+        for _, aeroKml := range kmlTracks </span>{
+                <span class="cov0" title="0">kmzSaver := &amp;persistence.KmzSaver{
                         Saver:  &amp;persistence2.FileSaver{},
                         Assets: aeroKml.KmlAssets,
-                }
-                flightTimeRange := getTsFromTo(*aeroKml.StartTime, *aeroKml.EndTime)
+</span>                }
+                <span class="cov0" title="0">flightTimeRange := getTsFromTo(*aeroKml.StartTime, *aeroKml.EndTime)
                 kmlFilename := filepath.Join(
                         tca.getArtifactsDir(),
                         fmt.Sprintf("%s%s_%s_%s.kmz", kmlArtifactsFilenamePrefix, tca.TailNumber, flightTimeRange, kmlLayersUi),
                 )
+</span>
+                <span class="cov0" title="0">if writeErr := kmzSaver.Save(kmlFilename, aeroKml.KmlDoc); writeErr != nil </span>{
+                        <span class="cov0" title="0">return "", fmt.Errorf("couldn't write output artifact(%s): %v", kmlFilename, writeErr)
+</span>                }
 
-                if writeErr := kmzSaver.Save(kmlFilename, aeroKml.KmlDoc); writeErr != nil </span><span class="cov0" title="0">{
-                        return "", fmt.Errorf("couldn't write output artifact(%s): %v", kmlFilename, writeErr)
-                }</span>
-
-                <span class="cov0" title="0">if firstKmlFilename == "" </span><span class="cov0" title="0">{
-                        firstKmlFilename = kmlFilename
-                }</span>
+                <span class="cov0" title="0">if firstKmlFilename == "" </span>{
+                        <span class="cov0" title="0">firstKmlFilename = kmlFilename
+</span>                }
         }
         <span class="cov8" title="1">return firstKmlFilename, nil</span>
 }
 
-func (tca TracksCommandArgs) newKmlTrackGenerator(kmlLayers []string) (*kml.TrackBuilderEnsemble, error) <span class="cov8" title="1">{
+func (tca TracksCommandArgs) newKmlTrackGenerator(kmlLayers []string) (*kml.TrackBuilderEnsemble, error) {
 
         // order layer builder(s) for deterministic output
-        sort.Strings(kmlLayers)
-
-        builtLayers := make([]string, 0, len(kmlLayers))
+        <span class="cov8" title="1">sort.Strings(kmlLayers)
+</span>
+        <span class="cov8" title="1">builtLayers := make([]string, 0, len(kmlLayers))
         var kmlBuilders []builders.KmlTrackBuilder
-        for _, kmlLayer := range kmlLayers </span><span class="cov8" title="1">{
-                if len(builtLayers) &gt; 0 &amp;&amp; kmlLayer == builtLayers[len(builtLayers)-1] </span><span class="cov8" title="1">{
+        for _, kmlLayer := range kmlLayers </span>{
+                <span class="cov8" title="1">if len(builtLayers) &gt; 0 &amp;&amp; kmlLayer == builtLayers[len(builtLayers)-1] </span>{
                         // ignore duplicates
-                        continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">var kmlBuilder builders.KmlTrackBuilder
                 switch kmlLayer </span>{
-                case TracksLayerCamera:<span class="cov8" title="1">
-                        kmlBuilder = &amp;builders.CameraBuilder{
+                case TracksLayerCamera:
+                        <span class="cov8" title="1">kmlBuilder = &amp;builders.CameraBuilder{
                                 AddBankAngle: !tca.NoBanking,
                                 DebugFlag:    tca.DebugOperation,
-                        }</span>
-                case TracksLayerPath:<span class="cov8" title="1">
-                        kmlBuilder = &amp;builders.PathBuilder{
+</span>                        }
+                case TracksLayerPath:
+                        <span class="cov8" title="1">kmlBuilder = &amp;builders.PathBuilder{
                                 Extrude: true,
                                 Color:   color.RGBA{R: 217, G: 51, B: 255},
-                        }</span>
-                case TracksLayerPlacemark:<span class="cov8" title="1">
-                        kmlBuilder = &amp;builders.PlacemarkBuilder{}</span>
-                case TracksLayerVector:<span class="cov8" title="1">
-                        kmlBuilder = &amp;builders.VectorBuilder{}</span>
-                default:<span class="cov8" title="1">
-                        return nil, fmt.Errorf("unrecognized kmlLayer(%s); supported: %v", kmlLayer,
+</span>                        }
+                case TracksLayerPlacemark:
+                        <span class="cov8" title="1">kmlBuilder = &amp;builders.PlacemarkBuilder{}</span>
+                case TracksLayerVector:
+                        <span class="cov8" title="1">kmlBuilder = &amp;builders.VectorBuilder{}</span>
+                default:
+                        <span class="cov8" title="1">return nil, fmt.Errorf("unrecognized kmlLayer(%s); supported: %v", kmlLayer,
                                 strings.Join(TracksLayersSupported, ","))</span>
                 }
                 <span class="cov8" title="1">builtLayers = append(builtLayers, kmlLayer)
@@ -401,106 +744,106 @@ func (tca TracksCommandArgs) newKmlTrackGenerator(kmlLayers []string) (*kml.Trac
         <span class="cov8" title="1">ensemble := &amp;kml.TrackBuilderEnsemble{
                 Name:     strings.Join(builtLayers, "-"),
                 Builders: kmlBuilders,
-        }
-        return ensemble, nil</span>
+</span>        }
+        <span class="cov8" title="1">return ensemble, nil</span>
 }
 
 type kmlTrackFactory func(kml.TrackGenerator) ([]*kml.Track, error)
 
-func (tca TracksCommandArgs) newTrackFactory() (kmlTrackFactory, error) <span class="cov8" title="1">{
+func (tca TracksCommandArgs) newTrackFactory() (kmlTrackFactory, error) {
 
-        st, stErr := tca.getSourceType()
-        if stErr != nil </span><span class="cov8" title="1">{
-                return nil, stErr
-        }</span>
+        <span class="cov8" title="1">st, stErr := tca.getSourceType()
+        if stErr != nil </span>{
+                <span class="cov8" title="1">return nil, stErr
+</span>        }
 
         <span class="cov8" title="1">switch st </span>{
 
-        case sourceTypeSingleTrackRemote:<span class="cov0" title="0">
+        case sourceTypeSingleTrackRemote:
                 // pull single track from remote source (e.g., based upon flight number)
-                return singleTrackRemoteFactory(tca), nil</span>
+                <span class="cov0" title="0">return singleTrackRemoteFactory(tca), nil</span>
 
-        case sourceTypeSingleTrackArtifact:<span class="cov8" title="1">
+        case sourceTypeSingleTrackArtifact:
                 // pull single track from a recorded artifact (e.g., using either / both tail number and/or flight id)
-                return singleTrackArtifactFactory(tca), nil</span>
+                <span class="cov8" title="1">return singleTrackArtifactFactory(tca), nil</span>
 
-        case sourceTypeMultiTrackRemote:<span class="cov8" title="1">
+        case sourceTypeMultiTrackRemote:
                 // pull potentially multiple tracks from remote source (e.g., based upon tail number, cutoff time and max flight count)
-                return multiTrackRemoteFactory(tca), nil</span>
+                <span class="cov8" title="1">return multiTrackRemoteFactory(tca), nil</span>
 
-        case sourceTypeMultiTrackArtifact:<span class="cov8" title="1">
+        case sourceTypeMultiTrackArtifact:
                 // pull potentially multiple tracks from a recorded artifact (e.g., for tail number potentially having multiple flights)
-                return multiTrackArtifactFactory(tca), nil</span>
+                <span class="cov8" title="1">return multiTrackArtifactFactory(tca), nil</span>
         }
 
         <span class="cov0" title="0">return nil, errors.New("can't determine source type")</span>
 }
 
-func multiTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
-        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
-                tc := iaeroapi.TracksConverter{
+func multiTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory {
+        <span class="cov8" title="1">return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span>{
+                <span class="cov0" title="0">tc := iaeroapi.TracksConverter{
                         Verbose:     tca.IsVerbose(),
                         FlightCount: tca.FlightCount,
                         CutoffTime:  tca.CutoffTime,
-                }
-                return tc.ConvertForTailNumber(newRemoteAeroApi(tca), tracker, tca.TailNumber)
-        }</span>
+</span>                }
+                <span class="cov0" title="0">return tc.ConvertForTailNumber(newRemoteAeroApi(tca), tracker, tca.TailNumber)
+</span>        }
 }
 
-func singleTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov0" title="0">{
-        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
-                if tca.FlightNumber == "" </span><span class="cov0" title="0">{
-                        return nil, errors.New("no flight number was provided")
-                }</span>
+func singleTrackRemoteFactory(tca TracksCommandArgs) kmlTrackFactory {
+        <span class="cov0" title="0">return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span>{
+                <span class="cov0" title="0">if tca.FlightNumber == "" </span>{
+                        <span class="cov0" title="0">return nil, errors.New("no flight number was provided")
+</span>                }
                 <span class="cov0" title="0">kmlTrack, err := iaeroapi.ConvertForFlightId(newRemoteAeroApi(tca), tracker, tca.FlightNumber)
-                if err != nil </span><span class="cov0" title="0">{
-                        return nil, err
-                }</span>
+                if err != nil </span>{
+                        <span class="cov0" title="0">return nil, err
+</span>                }
                 <span class="cov0" title="0">return []*kml.Track{kmlTrack}, nil</span>
         }
 }
 
-func multiTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
-        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
-                if tca.SaveResponses </span><span class="cov0" title="0">{
+func multiTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory {
+        <span class="cov8" title="1">return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span>{
+                <span class="cov0" title="0">if tca.SaveResponses </span>{
                         // there's no good reason to save data already coming from local files
-                        log.Printf("NOTE: inappropriate 'save responses' option ignored\n")
-                }</span>
+                        <span class="cov0" title="0">log.Printf("NOTE: inappropriate 'save responses' option ignored\n")
+</span>                }
                 <span class="cov0" title="0">aeroApi := &amp;aeroapi.RetrieverSaverApiImpl{
                         // reading AeroAPI data from saved artifact files
                         Retriever: &amp;aeroapi.FileAeroApi{
                                 ArtifactsDir:      tca.getArtifactsDir(),
                                 FlightIdsFileName: tca.FromArtifacts,
                         },
-                }
-                tc := iaeroapi.TracksConverter{
+</span>                }
+                <span class="cov0" title="0">tc := iaeroapi.TracksConverter{
                         Verbose:     tca.IsVerbose(),
                         FlightCount: tca.FlightCount,
                         CutoffTime:  tca.CutoffTime,
-                }
-                return tc.ConvertForTailNumber(aeroApi, tracker, tca.TailNumber)</span>
+</span>                }
+                <span class="cov0" title="0">return tc.ConvertForTailNumber(aeroApi, tracker, tca.TailNumber)</span>
         }
 }
 
-func singleTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory <span class="cov8" title="1">{
-        return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span><span class="cov0" title="0">{
-                track, getTfaErr := tca.getTrackFromArtifact()
-                if getTfaErr != nil </span><span class="cov0" title="0">{
-                        return nil, getTfaErr
-                }</span>
+func singleTrackArtifactFactory(tca TracksCommandArgs) kmlTrackFactory {
+        <span class="cov8" title="1">return func(tracker kml.TrackGenerator) ([]*kml.Track, error) </span>{
+                <span class="cov0" title="0">track, getTfaErr := tca.getTrackFromArtifact()
+                if getTfaErr != nil </span>{
+                        <span class="cov0" title="0">return nil, getTfaErr
+</span>                }
                 <span class="cov0" title="0">kmlTrack, err := tracker.Generate(track)
-                if err != nil </span><span class="cov0" title="0">{
-                        return nil, err
-                }</span>
+                if err != nil </span>{
+                        <span class="cov0" title="0">return nil, err
+</span>                }
                 <span class="cov0" title="0">return []*kml.Track{kmlTrack}, nil</span>
         }
 }
 
-func newRemoteAeroApi(tca TracksCommandArgs) *aeroapi.RetrieverSaverApiImpl <span class="cov0" title="0">{
-        var artifactSaver aeroapi.ArtifactSaver
-        if tca.SaveResponses </span><span class="cov0" title="0">{
-                artifactSaver = &amp;aeroapi.FileAeroApi{ArtifactsDir: tca.getArtifactsDir()}
-        }</span>
+func newRemoteAeroApi(tca TracksCommandArgs) *aeroapi.RetrieverSaverApiImpl {
+        <span class="cov0" title="0">var artifactSaver aeroapi.ArtifactSaver
+        if tca.SaveResponses </span>{
+                <span class="cov0" title="0">artifactSaver = &amp;aeroapi.FileAeroApi{ArtifactsDir: tca.getArtifactsDir()}
+</span>        }
 
         <span class="cov0" title="0">aeroApi := &amp;aeroapi.RetrieverSaverApiImpl{
                 // reading AeroAPI data from live AeroAPI REST API calls
@@ -511,48 +854,48 @@ func newRemoteAeroApi(tca TracksCommandArgs) *aeroapi.RetrieverSaverApiImpl <spa
                 },
 
                 Saver: artifactSaver,
-        }
-        return aeroApi</span>
+</span>        }
+        <span class="cov0" title="0">return aeroApi</span>
 }
 
-func (tca TracksCommandArgs) getSourceType() (sourceType, error) <span class="cov8" title="1">{
+func (tca TracksCommandArgs) getSourceType() (sourceType, error) {
 
-        if tca.FromArtifacts == "" </span><span class="cov8" title="1">{
-                if tca.FlightNumber != "" </span><span class="cov0" title="0">{
-                        return sourceTypeSingleTrackRemote, nil
-                }</span>
+        <span class="cov8" title="1">if tca.FromArtifacts == "" </span>{
+                <span class="cov8" title="1">if tca.FlightNumber != "" </span>{
+                        <span class="cov0" title="0">return sourceTypeSingleTrackRemote, nil
+</span>                }
                 <span class="cov8" title="1">return sourceTypeMultiTrackRemote, nil</span>
         }
 
-        <span class="cov8" title="1">if aeroapi.IsTrackArtifactFilename(tca.FromArtifacts) </span><span class="cov8" title="1">{
-                return sourceTypeSingleTrackArtifact, nil
-        }</span>
+        <span class="cov8" title="1">if aeroapi.IsTrackArtifactFilename(tca.FromArtifacts) </span>{
+                <span class="cov8" title="1">return sourceTypeSingleTrackArtifact, nil
+</span>        }
 
-        <span class="cov8" title="1">if aeroapi.IsFlightIdsArtifactFilename(tca.FromArtifacts) </span><span class="cov8" title="1">{
-                return sourceTypeMultiTrackArtifact, nil
-        }</span>
+        <span class="cov8" title="1">if aeroapi.IsFlightIdsArtifactFilename(tca.FromArtifacts) </span>{
+                <span class="cov8" title="1">return sourceTypeMultiTrackArtifact, nil
+</span>        }
 
         <span class="cov8" title="1">return sourceTypeUnrecognized, fmt.Errorf("unrecognized artifact(%s)", tca.FromArtifacts)</span>
 }
 
-func (tca TracksCommandArgs) getTrackFromArtifact() (*aeroapi.Track, error) <span class="cov0" title="0">{
-        contents, loadErr := (&amp;persistence2.FileLoader{}).Load(tca.FromArtifacts)
-        if loadErr != nil </span><span class="cov0" title="0">{
-                return nil, loadErr
-        }</span>
+func (tca TracksCommandArgs) getTrackFromArtifact() (*aeroapi.Track, error) {
+        <span class="cov0" title="0">contents, loadErr := (&amp;persistence2.FileLoader{}).Load(tca.FromArtifacts)
+        if loadErr != nil </span>{
+                <span class="cov0" title="0">return nil, loadErr
+</span>        }
         <span class="cov0" title="0">return aeroapi.TrackFromJson(contents)</span>
 }
 
-func (tca TracksCommandArgs) getArtifactsDir() string <span class="cov0" title="0">{
-        if tca.ArtifactsDir != "" </span><span class="cov0" title="0">{
-                return tca.ArtifactsDir
-        }</span>
+func (tca TracksCommandArgs) getArtifactsDir() string {
+        <span class="cov0" title="0">if tca.ArtifactsDir != "" </span>{
+                <span class="cov0" title="0">return tca.ArtifactsDir
+</span>        }
         <span class="cov0" title="0">return tca.Config.ArtifactsDir</span>
 }
 
-func (tca TracksCommandArgs) IsVerbose() bool <span class="cov8" title="1">{
-        return tca.VerboseOperation || tca.Config.Verbose
-}</span>
+func (tca TracksCommandArgs) IsVerbose() bool {
+        <span class="cov8" title="1">return tca.VerboseOperation || tca.Config.Verbose
+</span>}
 
 const fnPrefixTimestampFormat = "20060102150405Z"
 
@@ -561,19 +904,19 @@ const fnPrefixTimestampFormat = "20060102150405Z"
 // prefix removed.  Example:
 //
 // { 2023010203040506Z, 2023010203050506Z } =&gt; "23010203040506Z-50506Z" ('5' differs with '4' in tsBase)
-func getTsFromTo(from, to time.Time) string <span class="cov0" title="0">{
-        fromFmt := from.Format(fnPrefixTimestampFormat)[2:]
+func getTsFromTo(from, to time.Time) string {
+        <span class="cov0" title="0">fromFmt := from.Format(fnPrefixTimestampFormat)[2:]
         toFmt := to.Format(fnPrefixTimestampFormat)[2:]
-
-        i := 0
-        for i &lt; len(fromFmt) &amp;&amp; i &lt; len(toFmt) &amp;&amp; fromFmt[i] == toFmt[i] </span><span class="cov0" title="0">{
-                i++
-        }</span>
+</span>
+        <span class="cov0" title="0">i := 0
+        for i &lt; len(fromFmt) &amp;&amp; i &lt; len(toFmt) &amp;&amp; fromFmt[i] == toFmt[i] </span>{
+                <span class="cov0" title="0">i++
+</span>        }
         <span class="cov0" title="0">return fmt.Sprintf("%s-%s", fromFmt, toFmt[i:])</span>
 }
 </pre>
 		
-		<pre class="file" id="file3" style="display: none">package builders
+		<pre class="file" id="file6" style="display: none">package builders
 
 import (
         "time"
@@ -588,32 +931,32 @@ type CameraBuilder struct {
         DebugFlag    bool
 }
 
-func (ctb *CameraBuilder) Name() string <span class="cov8" title="1">{
-        return "Camera"
-}</span>
+func (ctb *CameraBuilder) Name() string {
+        <span class="cov8" title="1">return "Camera"
+</span>}
 
-func (ctb *CameraBuilder) Build(positions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
-        var frames []gokml.Element
+func (ctb *CameraBuilder) Build(positions []aeroapi.Position) (*KmlProduct, error) {
+        <span class="cov8" title="1">var frames []gokml.Element
         nPositions := len(positions)
         aeroApiMathUtil := &amp;aeroapi.Math{
                 Debug: ctb.DebugFlag,
-        }
-        flyToMode := gokml.GxFlyToModeBounce // initial "bounce" into tour
+</span>        }
+        <span class="cov8" title="1">flyToMode := gokml.GxFlyToModeBounce // initial "bounce" into tour
         var startTime time.Time
+</span>
+        <span class="cov8" title="1">for i := 0; i &lt; nPositions-1; i++ </span>{
 
-        for i := 0; i &lt; nPositions-1; i++ </span><span class="cov8" title="1">{
-
-                thisPosition := positions[i]
+                <span class="cov8" title="1">thisPosition := positions[i]
                 nextPosition := positions[i+1]
-
-                if startTime.IsZero() </span><span class="cov8" title="1">{
-                        startTime = thisPosition.Timestamp
-                }</span>
+</span>
+                <span class="cov8" title="1">if startTime.IsZero() </span>{
+                        <span class="cov8" title="1">startTime = thisPosition.Timestamp
+</span>                }
 
                 <span class="cov8" title="1">var bankAngle float64
-                if ctb.AddBankAngle </span><span class="cov0" title="0">{
-                        bankAngle = float64(aeroApiMathUtil.GetBankAngle(thisPosition, nextPosition))
-                }</span>
+                if ctb.AddBankAngle </span>{
+                        <span class="cov0" title="0">bankAngle = float64(aeroApiMathUtil.GetBankAngle(thisPosition, nextPosition))
+</span>                }
 
                 <span class="cov8" title="1">deltaT := nextPosition.Timestamp.Sub(thisPosition.Timestamp)
                 const cameraHeightFromWheels = 2
@@ -640,12 +983,12 @@ func (ctb *CameraBuilder) Build(positions []aeroapi.Position) (*KmlProduct, erro
                 gokml.Description("First-person view of the flight"),
                 gokml.GxPlaylist(frames...),
         )
-
-        return &amp;KmlProduct{Root: root}, nil</span>
+</span>
+        <span class="cov8" title="1">return &amp;KmlProduct{Root: root}, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file4" style="display: none">package builders
+		<pre class="file" id="file7" style="display: none">package builders
 
 import (
         gokml "github.com/twpayne/go-kml/v3"
@@ -669,13 +1012,13 @@ const feetPerMeter = 3.28084
 
 // AeroAlt2Meters converts altitude values emitted by AeroAPI,
 // which are expressed in units of 100 feet, into meters
-func aeroAlt2Meters(altD100ft float64) float64 <span class="cov8" title="1">{
-        feetAgl := altD100ft * 100
+func aeroAlt2Meters(altD100ft float64) float64 {
+        <span class="cov8" title="1">feetAgl := altD100ft * 100
         return feetAgl / feetPerMeter
-}</span>
+</span>}
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package builders
+		<pre class="file" id="file8" style="display: none">package builders
 
 import (
         "image/color"
@@ -691,25 +1034,25 @@ type PathBuilder struct {
         Extrude bool
 }
 
-func (pb *PathBuilder) Name() string <span class="cov8" title="1">{
-        return "Path"
-}</span>
+func (pb *PathBuilder) Name() string {
+        <span class="cov8" title="1">return "Path"
+</span>}
 
-func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
+func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) {
 
-        var coordinates []gokml.Coordinate
-        for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
-                coordinates = append(coordinates, gokml.Coordinate{
+        <span class="cov8" title="1">var coordinates []gokml.Coordinate
+        for _, position := range aeroTrackPositions </span>{
+                <span class="cov8" title="1">coordinates = append(coordinates, gokml.Coordinate{
                         Lon: position.Longitude,
                         Lat: position.Latitude,
                         Alt: aeroAlt2Meters(position.AltMslD100),
                 })
-        }</span>
+</span>        }
 
-        <span class="cov8" title="1">lc := func(a uint8) color.RGBA </span><span class="cov8" title="1">{
-                r, g, b, _ := pb.Color.RGBA()
+        <span class="cov8" title="1">lc := func(a uint8) color.RGBA </span>{
+                <span class="cov8" title="1">r, g, b, _ := pb.Color.RGBA()
                 return color.RGBA{R: uint8(r), G: uint8(g), B: uint8(b), A: a}
-        }</span>
+</span>        }
 
         <span class="cov8" title="1">flightStyle := gokml.Style(
                 gokml.LineStyle(
@@ -718,30 +1061,30 @@ func (pb *PathBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct
                 ),
                 gokml.PolyStyle(gokml.Color(lc(63))),
         ).WithID("FlightStyle")
-
-        lineString := gokml.LineString(
+</span>
+        <span class="cov8" title="1">lineString := gokml.LineString(
                 gokml.AltitudeMode(gokml.AltitudeModeAbsolute),
                 gokml.Extrude(pb.Extrude),
                 gokml.Coordinates(coordinates...),
         )
-
-        flightLine := gokml.Placemark(
+</span>
+        <span class="cov8" title="1">flightLine := gokml.Placemark(
                 gokml.StyleURL("#FlightStyle"),
                 lineString,
         )
-
-        mainFolder := gokml.Folder(
+</span>
+        <span class="cov8" title="1">mainFolder := gokml.Folder(
                 gokml.Name("Path Track"),
                 gokml.Description("Visible flight path, optionally extruded to the ground"),
                 flightStyle,
                 flightLine,
         )
-
-        return &amp;KmlProduct{Root: mainFolder}, nil</span>
+</span>
+        <span class="cov8" title="1">return &amp;KmlProduct{Root: mainFolder}, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file6" style="display: none">package builders
+		<pre class="file" id="file9" style="display: none">package builders
 
 import (
         gokml "github.com/twpayne/go-kml/v3"
@@ -751,28 +1094,28 @@ import (
 
 type PlacemarkBuilder struct{}
 
-func (*PlacemarkBuilder) Name() string <span class="cov8" title="1">{
-        return "Placemark"
-}</span>
+func (*PlacemarkBuilder) Name() string {
+        <span class="cov8" title="1">return "Placemark"
+</span>}
 
-func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
+func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) {
 
         // - https://github.com/twpayne/go-kml/blob/a1a42dcf7ccb20a4b7b88b5bd61178cc14e050fc/kml_test.go#L870
-        var positions []gokml.Element
-
+        <span class="cov8" title="1">var positions []gokml.Element
+</span>
         // - https://developers.google.com/kml/documentation/kmlreference#gxtrack
-        for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
-                positions = append(positions, gokml.When(position.Timestamp))
-        }</span>
+        <span class="cov8" title="1">for _, position := range aeroTrackPositions </span>{
+                <span class="cov8" title="1">positions = append(positions, gokml.When(position.Timestamp))
+</span>        }
 
         // - https://developers.google.com/kml/documentation/kmlreference#gxcoord
-        <span class="cov8" title="1">for _, position := range aeroTrackPositions </span><span class="cov8" title="1">{
-                positions = append(positions, gokml.GxCoord(gokml.Coordinate{
+        <span class="cov8" title="1">for _, position := range aeroTrackPositions </span>{
+                <span class="cov8" title="1">positions = append(positions, gokml.GxCoord(gokml.Coordinate{
                         Lon: position.Longitude,
                         Lat: position.Latitude,
                         Alt: aeroAlt2Meters(position.AltMslD100),
                 }))
-        }</span>
+</span>        }
 
         <span class="cov8" title="1">track := gokml.GxTrack(positions...)
         placemark := gokml.Placemark(track)
@@ -781,12 +1124,12 @@ func (*PlacemarkBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
                 gokml.Description("Flight path track across the ground in a single Placemark"),
                 placemark,
         )
-
-        return &amp;KmlProduct{Root: root}, nil</span>
+</span>
+        <span class="cov8" title="1">return &amp;KmlProduct{Root: root}, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file7" style="display: none">package builders
+		<pre class="file" id="file10" style="display: none">package builders
 
 import (
         "bytes"
@@ -816,36 +1159,36 @@ type VectorBuilder struct{}
 
 const vectorArrowRelPath = "images/blue_fast_arrow.png"
 
-func (vb *VectorBuilder) Name() string <span class="cov8" title="1">{
-        return "Vector"
-}</span>
+func (vb *VectorBuilder) Name() string {
+        <span class="cov8" title="1">return "Vector"
+</span>}
 
 //go:embed images
 var embeddedImages embed.FS
 
-func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) <span class="cov8" title="1">{
+func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProduct, error) {
 
-        vectorArrowPngBytes, getErr := getEmbeddedFileContents(embeddedImages, vectorArrowRelPath)
-        if getErr != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("can't get embedded file: %v", getErr)
-        }</span>
+        <span class="cov8" title="1">vectorArrowPngBytes, getErr := getEmbeddedFileContents(embeddedImages, vectorArrowRelPath)
+        if getErr != nil </span>{
+                <span class="cov0" title="0">return nil, fmt.Errorf("can't get embedded file: %v", getErr)
+</span>        }
 
         <span class="cov8" title="1">vectorArrowHref := filepath.Base(vectorArrowRelPath)
         thing := &amp;KmlProduct{
                 Assets: map[string]any{
                         vectorArrowHref: vectorArrowPngBytes,
                 },
-        }
+</span>        }
 
-        aeroapiMathUtil := &amp;aeroapi.Math{}
+        <span class="cov8" title="1">aeroapiMathUtil := &amp;aeroapi.Math{}
         var positionReferences []gokml.Element
-
-        for i := 0; i &lt; len(aeroTrackPositions)-1; i++ </span><span class="cov8" title="1">{
-                thisPosition := aeroTrackPositions[i]
+</span>
+        <span class="cov8" title="1">for i := 0; i &lt; len(aeroTrackPositions)-1; i++ </span>{
+                <span class="cov8" title="1">thisPosition := aeroTrackPositions[i]
                 nextPosition := aeroTrackPositions[i+1]
-
+</span>
                 // the "reported" placemarks plot info received directly from AeroAPI
-                reportedDescription := getReportedDescription(thisPosition, nextPosition)
+                <span class="cov8" title="1">reportedDescription := getReportedDescription(thisPosition, nextPosition)
                 reportedPlacemark := styledPlacemark{
                         styleName:    fmt.Sprintf("heading-icon%d", i),
                         balloonText:  fmt.Sprintf("&lt;h1&gt;Reported&lt;/h1&gt;%s", reportedDescription),
@@ -854,11 +1197,11 @@ func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
                         gs:           thisPosition.GsKnots,
                         iconImageUrl: vectorArrowHref,
                         position:     thisPosition,
-                }
-                positionReferences = append(positionReferences, reportedPlacemark.getElements()...)
-
+</span>                }
+                <span class="cov8" title="1">positionReferences = append(positionReferences, reportedPlacemark.getElements()...)
+</span>
                 // the "imputed" placemarks plot info calculated indirectly from AeroAPI data
-                geoHeading := aeroapiMathUtil.GetGeoBearing(thisPosition, nextPosition)
+                <span class="cov8" title="1">geoHeading := aeroapiMathUtil.GetGeoBearing(thisPosition, nextPosition)
                 geoGsKnots := aeroapiMathUtil.GetGeoGsKnots(thisPosition, nextPosition)
                 imputedPlacemark := styledPlacemark{
                         styleName:    fmt.Sprintf("bearing-icon%d", i),
@@ -868,31 +1211,31 @@ func (vb *VectorBuilder) Build(aeroTrackPositions []aeroapi.Position) (*KmlProdu
                         gs:           geoGsKnots,
                         iconImageUrl: vectorArrowHref,
                         position:     thisPosition,
-                }
-                positionReferences = append(positionReferences, imputedPlacemark.getElements()...)
-        }</span>
+</span>                }
+                <span class="cov8" title="1">positionReferences = append(positionReferences, imputedPlacemark.getElements()...)
+</span>        }
 
         <span class="cov8" title="1">thing.Root = gokml.Folder(
                 gokml.Name("Vector Track"),
                 gokml.Description("Vectors along flight path reflecting performance data"),
         ).
                 Append(positionReferences...)
-
-        return thing, nil</span>
+</span>
+        <span class="cov8" title="1">return thing, nil</span>
 }
 
-func getEmbeddedFileContents(fs fs.FS, fileName string) ([]byte, error) <span class="cov8" title="1">{
-        arrowFile, openErr := fs.Open(fileName)
-        if openErr != nil </span><span class="cov0" title="0">{
-                return nil, openErr
-        }</span>
-        <span class="cov8" title="1">defer func() </span><span class="cov8" title="1">{ _ = arrowFile.Close() }</span>()
+func getEmbeddedFileContents(fs fs.FS, fileName string) ([]byte, error) {
+        <span class="cov8" title="1">arrowFile, openErr := fs.Open(fileName)
+        if openErr != nil </span>{
+                <span class="cov0" title="0">return nil, openErr
+</span>        }
+        <span class="cov8" title="1">defer func() </span>{ <span class="cov8" title="1">_ = arrowFile.Close() }</span>()
 
         <span class="cov8" title="1">buffer := &amp;bytes.Buffer{}
         _, readErr := buffer.ReadFrom(arrowFile)
-        if readErr != nil </span><span class="cov0" title="0">{
-                return nil, readErr
-        }</span>
+        if readErr != nil </span>{
+                <span class="cov0" title="0">return nil, readErr
+</span>        }
         <span class="cov8" title="1">return buffer.Bytes(), nil</span>
 }
 
@@ -906,8 +1249,8 @@ type styledPlacemark struct {
         position     aeroapi.Position
 }
 
-func (sp *styledPlacemark) getElements() []gokml.Element <span class="cov8" title="1">{
-        return []gokml.Element{
+func (sp *styledPlacemark) getElements() []gokml.Element {
+        <span class="cov8" title="1">return []gokml.Element{
                 gokml.Style(
                         gokml.IconStyle(
                                 gokml.Color(sp.styleColor),
@@ -930,11 +1273,11 @@ func (sp *styledPlacemark) getElements() []gokml.Element <span class="cov8" titl
                                 ),
                         ),
                 ),
-        }
-}</span>
+</span>        }
+}
 
-func getImputedDescription(geoHeading aeroapi.Degrees, geoGsKnots float64) string <span class="cov8" title="1">{
-        return fmt.Sprintf(`&lt;h2&gt;Imputed From Location Change&lt;/h2&gt;
+func getImputedDescription(geoHeading aeroapi.Degrees, geoGsKnots float64) string {
+        <span class="cov8" title="1">return fmt.Sprintf(`&lt;h2&gt;Imputed From Location Change&lt;/h2&gt;
                 &lt;ul&gt;
                         &lt;li&gt;Heading: %.1fº&lt;/li&gt;
                         &lt;li&gt;Groundspeed: %.1fkt&lt;/li&gt;
@@ -942,10 +1285,10 @@ func getImputedDescription(geoHeading aeroapi.Degrees, geoGsKnots float64) strin
                 geoHeading,
                 geoGsKnots,
         )
-}</span>
+</span>}
 
-func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.Position) string <span class="cov8" title="1">{
-        return fmt.Sprintf(`&lt;h2&gt;Reported by AeroAPI&lt;/h2&gt;
+func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.Position) string {
+        <span class="cov8" title="1">return fmt.Sprintf(`&lt;h2&gt;Reported by AeroAPI&lt;/h2&gt;
                 &lt;h3&gt;This Location&lt;/h3&gt;
                 &lt;ul&gt;
                         &lt;li&gt;Time: %v&lt;/li&gt;
@@ -973,10 +1316,10 @@ func getReportedDescription(thisPosition aeroapi.Position, nextPosition aeroapi.
                 thisPosition.Heading,
                 thisPosition.GsKnots,
         )
-}</span>
+</span>}
 </pre>
 		
-		<pre class="file" id="file8" style="display: none">package kml
+		<pre class="file" id="file11" style="display: none">package kml
 
 import (
         "bytes"
@@ -1010,81 +1353,81 @@ type TrackBuilderEnsemble struct {
         Builders []builders.KmlTrackBuilder
 }
 
-func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, error) <span class="cov8" title="1">{
+func (gxt *TrackBuilderEnsemble) Generate(aeroTrack *aeroapi.Track) (*Track, error) {
 
-        const cantGenerateTrackForFlightError = "can't generate KML track for flightId(%s)"
-
-        if len(gxt.Builders) == 0 </span><span class="cov8" title="1">{
-                return nil, fmt.Errorf(cantGenerateTrackForFlightError+"; no builders", aeroTrack.FlightId)
-        }</span>
+        <span class="cov8" title="1">const cantGenerateTrackForFlightError = "can't generate KML track for flightId(%s)"
+</span>
+        <span class="cov8" title="1">if len(gxt.Builders) == 0 </span>{
+                <span class="cov8" title="1">return nil, fmt.Errorf(cantGenerateTrackForFlightError+"; no builders", aeroTrack.FlightId)
+</span>        }
 
         <span class="cov8" title="1">positions := aeroTrack.Positions
         nPositions := len(positions)
         var fromTime, toTime *time.Time
-        if nPositions == 0 </span><span class="cov8" title="1">{
-                return nil, fmt.Errorf(cantGenerateTrackForFlightError+"; has no positions", aeroTrack.FlightId)
-        }</span>
+        if nPositions == 0 </span>{
+                <span class="cov8" title="1">return nil, fmt.Errorf(cantGenerateTrackForFlightError+"; has no positions", aeroTrack.FlightId)
+</span>        }
         <span class="cov8" title="1">fromTime = &amp;positions[0].Timestamp
         toTime = &amp;positions[nPositions-1].Timestamp
-
-        var layerNames []string
-        for _, kmlBuilder := range gxt.Builders </span><span class="cov8" title="1">{
-                layerNames = append(layerNames, kmlBuilder.Name())
-        }</span>
+</span>
+        <span class="cov8" title="1">var layerNames []string
+        for _, kmlBuilder := range gxt.Builders </span>{
+                <span class="cov8" title="1">layerNames = append(layerNames, kmlBuilder.Name())
+</span>        }
         <span class="cov8" title="1">mainDocument := gokml.Document(
                 gokml.Name(fmt.Sprintf("AeroAPI Flight %s", aeroTrack.FlightId)),
                 gokml.Description(fmt.Sprintf("Layers: %s", strings.Join(layerNames, ", "))),
         )
-
-        kmlAssets := make(map[string]any)
-        for _, kb := range gxt.Builders </span><span class="cov8" title="1">{
-                kmlThing, buildErr := kb.Build(positions)
-                if buildErr != nil </span><span class="cov0" title="0">{
-                        fmt.Printf("NOTE: %s\n", buildErr)
+</span>
+        <span class="cov8" title="1">kmlAssets := make(map[string]any)
+        for _, kb := range gxt.Builders </span>{
+                <span class="cov8" title="1">kmlThing, buildErr := kb.Build(positions)
+                if buildErr != nil </span>{
+                        <span class="cov0" title="0">fmt.Printf("NOTE: %s\n", buildErr)
                         continue</span>
                 }
                 <span class="cov8" title="1">mainDocument.Append(kmlThing.Root)
-                for k, v := range kmlThing.Assets </span><span class="cov8" title="1">{
-                        kmlAssets[k] = v
-                }</span>
+                for k, v := range kmlThing.Assets </span>{
+                        <span class="cov8" title="1">kmlAssets[k] = v
+</span>                }
         }
         <span class="cov8" title="1">gxKMLElement := gokml.GxKML(mainDocument)
-
-        var kmlBuilder bytes.Buffer
-        if err := gxKMLElement.Write(&amp;kmlBuilder); err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
+</span>
+        <span class="cov8" title="1">var kmlBuilder bytes.Buffer
+        if err := gxKMLElement.Write(&amp;kmlBuilder); err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
         <span class="cov8" title="1">kmlTrack := Track{
                 KmlDoc:    kmlBuilder.Bytes(),
                 KmlAssets: kmlAssets,
                 StartTime: fromTime,
                 EndTime:   toTime,
-        }
-        return &amp;kmlTrack, nil</span>
+</span>        }
+        <span class="cov8" title="1">return &amp;kmlTrack, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file9" style="display: none">package os
+		<pre class="file" id="file12" style="display: none">package os
 
 import (
     "os/exec"
     "runtime"
 )
 
-func LaunchFile(filename string) error <span class="cov0" title="0">{
-    switch runtime.GOOS </span>{
-    case "windows":<span class="cov0" title="0">
-        return exec.Command("cmd", "/C", filename).Run()</span>
-    case "darwin":<span class="cov0" title="0">
-        return exec.Command("open", filename).Run()</span>
-    case "linux":<span class="cov0" title="0">
-        return exec.Command("sh", "-c", filename).Run()</span>
+func LaunchFile(filename string) error {
+    <span class="cov0" title="0">switch runtime.GOOS </span>{
+    case "windows":
+        <span class="cov0" title="0">return exec.Command("cmd", "/C", filename).Run()</span>
+    case "darwin":
+        <span class="cov0" title="0">return exec.Command("open", filename).Run()</span>
+    case "linux":
+        <span class="cov0" title="0">return exec.Command("sh", "-c", filename).Run()</span>
     }
     <span class="cov0" title="0">return exec.Command(filename).Run()</span>
 }
 </pre>
 		
-		<pre class="file" id="file10" style="display: none">package persistence
+		<pre class="file" id="file13" style="display: none">package persistence
 
 import (
         "bytes"
@@ -1099,23 +1442,32 @@ type KmzSaver struct {
         Assets map[string]any
 }
 
-func (rs *KmzSaver) Save(fnFragment string, contents []byte) error <span class="cov0" title="0">{
-        files := make(map[string]any)
-        for assetKey, assetValue := range rs.Assets </span><span class="cov0" title="0">{
-                files[assetKey] = assetValue
-        }</span>
+func (rs *KmzSaver) Save(fnFragment string, contents []byte) error {
+        <span class="cov0" title="0">files := make(map[string]any)
+        for assetKey, assetValue := range rs.Assets </span>{
+                <span class="cov0" title="0">files[assetKey] = assetValue
+</span>        }
         <span class="cov0" title="0">files["doc.kml"] = contents
-
-        memoryWriter := &amp;bytes.Buffer{}
-        if writeErr := gokml.WriteKMZ(memoryWriter, files); writeErr != nil </span><span class="cov0" title="0">{
-                return writeErr
-        }</span>
+</span>
+        <span class="cov0" title="0">memoryWriter := &amp;bytes.Buffer{}
+        if writeErr := gokml.WriteKMZ(memoryWriter, files); writeErr != nil </span>{
+                <span class="cov0" title="0">return writeErr
+</span>        }
 
         <span class="cov0" title="0">return rs.Saver.Save(fnFragment, memoryWriter.Bytes())</span>
 }
 </pre>
 		
-		<pre class="file" id="file11" style="display: none">package aeroapi
+		<pre class="file" id="file14" style="display: none">package main
+
+import "github.com/noodnik2/flightvisualizer/cmd"
+
+func main() {
+    <span class="cov0" title="0">cmd.Execute()
+</span>}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package aeroapi
 
 import (
         "encoding/json"
@@ -1183,84 +1535,84 @@ type RetrieverSaverApiImpl struct {
 
 // GetFlightIds returns the AeroAPI identifier(s) of the flight(s) specified by the parameters
 // cutoffTime (optional) - most recent time for a flight to be considered
-func (a *RetrieverSaverApiImpl) GetFlightIds(tailNumber string, cutoffTime time.Time) ([]string, error) <span class="cov8" title="1">{
-        endpoint, getFidsErr := a.Retriever.GetFlightIdsRef(tailNumber, cutoffTime)
-        if getFidsErr != nil </span><span class="cov0" title="0">{
-                return nil, newFlightApiError("get endpoint", "retrieving flight IDs", getFidsErr)
-        }</span>
+func (a *RetrieverSaverApiImpl) GetFlightIds(tailNumber string, cutoffTime time.Time) ([]string, error) {
+        <span class="cov8" title="1">endpoint, getFidsErr := a.Retriever.GetFlightIdsRef(tailNumber, cutoffTime)
+        if getFidsErr != nil </span>{
+                <span class="cov0" title="0">return nil, newFlightApiError("get endpoint", "retrieving flight IDs", getFidsErr)
+</span>        }
         <span class="cov8" title="1">responseBytes, getErr := a.Retriever.Load(endpoint)
-        if getErr != nil </span><span class="cov8" title="1">{
-                return nil, newFlightApiError("get", endpoint, getErr)
-        }</span>
+        if getErr != nil </span>{
+                <span class="cov8" title="1">return nil, newFlightApiError("get", endpoint, getErr)
+</span>        }
 
-        <span class="cov8" title="1">if a.Saver != nil </span><span class="cov8" title="1">{
-                saveUri, getSaveFidsErr := a.Saver.GetFlightIdsRef(tailNumber, cutoffTime)
-                if getSaveFidsErr != nil </span><span class="cov0" title="0">{
-                        return nil, newFlightApiError("get URI", "saving flight IDs", getSaveFidsErr)
-                }</span>
-                <span class="cov8" title="1">if getSaveErr := a.Saver.Save(saveUri, responseBytes); getSaveErr != nil </span><span class="cov0" title="0">{
-                        return nil, newFlightApiError("save get flight ids response", endpoint, getSaveErr)
-                }</span>
+        <span class="cov8" title="1">if a.Saver != nil </span>{
+                <span class="cov8" title="1">saveUri, getSaveFidsErr := a.Saver.GetFlightIdsRef(tailNumber, cutoffTime)
+                if getSaveFidsErr != nil </span>{
+                        <span class="cov0" title="0">return nil, newFlightApiError("get URI", "saving flight IDs", getSaveFidsErr)
+</span>                }
+                <span class="cov8" title="1">if getSaveErr := a.Saver.Save(saveUri, responseBytes); getSaveErr != nil </span>{
+                        <span class="cov0" title="0">return nil, newFlightApiError("save get flight ids response", endpoint, getSaveErr)
+</span>                }
         }
 
         <span class="cov8" title="1">flights, flightsErr := FlightsFromJson(responseBytes)
-        if flightsErr != nil </span><span class="cov0" title="0">{
-                return nil, newFlightApiError("unmarshal", endpoint, flightsErr)
-        }</span>
+        if flightsErr != nil </span>{
+                <span class="cov0" title="0">return nil, newFlightApiError("unmarshal", endpoint, flightsErr)
+</span>        }
 
         <span class="cov8" title="1">var flightIds []string
-        for _, flight := range flights.Flights </span><span class="cov8" title="1">{
-                flightIds = append(flightIds, flight.FlightId)
-        }</span>
+        for _, flight := range flights.Flights </span>{
+                <span class="cov8" title="1">flightIds = append(flightIds, flight.FlightId)
+</span>        }
         <span class="cov8" title="1">return flightIds, nil</span>
 }
 
 // GetTrackForFlightId retrieves the track for the given flight given its AeroAPI identifier
-func (a *RetrieverSaverApiImpl) GetTrackForFlightId(flightId string) (*Track, error) <span class="cov8" title="1">{
-        endpoint := a.Retriever.GetTrackForFlightRef(flightId)
+func (a *RetrieverSaverApiImpl) GetTrackForFlightId(flightId string) (*Track, error) {
+        <span class="cov8" title="1">endpoint := a.Retriever.GetTrackForFlightRef(flightId)
         responseBytes, getErr := a.Retriever.Load(endpoint)
-        if getErr != nil </span><span class="cov0" title="0">{
-                return nil, newFlightApiError("get", endpoint, getErr)
-        }</span>
+        if getErr != nil </span>{
+                <span class="cov0" title="0">return nil, newFlightApiError("get", endpoint, getErr)
+</span>        }
 
-        <span class="cov8" title="1">if a.Saver != nil </span><span class="cov8" title="1">{
-                saveUri := a.Saver.GetTrackForFlightRef(flightId)
-                if getSaveErr := a.Saver.Save(saveUri, responseBytes); getSaveErr != nil </span><span class="cov0" title="0">{
-                        return nil, newFlightApiError("save get track response", endpoint, getSaveErr)
-                }</span>
+        <span class="cov8" title="1">if a.Saver != nil </span>{
+                <span class="cov8" title="1">saveUri := a.Saver.GetTrackForFlightRef(flightId)
+                if getSaveErr := a.Saver.Save(saveUri, responseBytes); getSaveErr != nil </span>{
+                        <span class="cov0" title="0">return nil, newFlightApiError("save get track response", endpoint, getSaveErr)
+</span>                }
         }
 
         <span class="cov8" title="1">track, unmarshallErr := TrackFromJson(responseBytes)
-        if unmarshallErr != nil </span><span class="cov0" title="0">{
-                return nil, newFlightApiError("unmarshal", endpoint, unmarshallErr)
-        }</span>
+        if unmarshallErr != nil </span>{
+                <span class="cov0" title="0">return nil, newFlightApiError("unmarshal", endpoint, unmarshallErr)
+</span>        }
 
         <span class="cov8" title="1">track.FlightId = flightId
         return track, nil</span>
 }
 
-func FlightsFromJson(flightsBytes []byte) (*FlightsResponse, error) <span class="cov8" title="1">{
-        var flights FlightsResponse
-        if unmarshallErr := json.Unmarshal(flightsBytes, &amp;flights); unmarshallErr != nil </span><span class="cov0" title="0">{
-                return nil, unmarshallErr
-        }</span>
+func FlightsFromJson(flightsBytes []byte) (*FlightsResponse, error) {
+        <span class="cov8" title="1">var flights FlightsResponse
+        if unmarshallErr := json.Unmarshal(flightsBytes, &amp;flights); unmarshallErr != nil </span>{
+                <span class="cov0" title="0">return nil, unmarshallErr
+</span>        }
         <span class="cov8" title="1">return &amp;flights, nil</span>
 }
 
-func TrackFromJson(aeroApiTrackJson []byte) (*Track, error) <span class="cov8" title="1">{
-        var track Track
-        if unmarshallErr := json.Unmarshal(aeroApiTrackJson, &amp;track); unmarshallErr != nil </span><span class="cov0" title="0">{
-                return nil, unmarshallErr
-        }</span>
+func TrackFromJson(aeroApiTrackJson []byte) (*Track, error) {
+        <span class="cov8" title="1">var track Track
+        if unmarshallErr := json.Unmarshal(aeroApiTrackJson, &amp;track); unmarshallErr != nil </span>{
+                <span class="cov0" title="0">return nil, unmarshallErr
+</span>        }
         <span class="cov8" title="1">return &amp;track, nil</span>
 }
 
-func newFlightApiError(what, where string, err error) error <span class="cov8" title="1">{
-        return fmt.Errorf("couldn't %s for %s: %w", what, where, err)
-}</span>
+func newFlightApiError(what, where string, err error) error {
+        <span class="cov8" title="1">return fmt.Errorf("couldn't %s for %s: %w", what, where, err)
+</span>}
 </pre>
 		
-		<pre class="file" id="file12" style="display: none">package aeroapi
+		<pre class="file" id="file16" style="display: none">package aeroapi
 
 import (
         "fmt"
@@ -1283,58 +1635,58 @@ const trackArtifactFilenameSuffix = ".json"
 const flightIdsArtifactFilenamePrefix = "fvf_"
 const flightIdsArtifactFilenameSuffix = ".json"
 
-func MakeTrackArtifactFilename(flightId string) string <span class="cov8" title="1">{
-        return trackArtifactFilenamePrefix + flightId + trackArtifactFilenameSuffix
-}</span>
+func MakeTrackArtifactFilename(flightId string) string {
+        <span class="cov8" title="1">return trackArtifactFilenamePrefix + flightId + trackArtifactFilenameSuffix
+</span>}
 
-func IsTrackArtifactFilename(fn string) bool <span class="cov8" title="1">{
-        base := filepath.Base(fn)
+func IsTrackArtifactFilename(fn string) bool {
+        <span class="cov8" title="1">base := filepath.Base(fn)
         return strings.HasPrefix(base, trackArtifactFilenamePrefix) &amp;&amp; strings.HasSuffix(base, trackArtifactFilenameSuffix)
-}</span>
+</span>}
 
-func MakeFlightIdsArtifactFilename(queryId string) string <span class="cov8" title="1">{
-        return flightIdsArtifactFilenamePrefix + queryId + flightIdsArtifactFilenameSuffix
-}</span>
+func MakeFlightIdsArtifactFilename(queryId string) string {
+        <span class="cov8" title="1">return flightIdsArtifactFilenamePrefix + queryId + flightIdsArtifactFilenameSuffix
+</span>}
 
-func IsFlightIdsArtifactFilename(fn string) bool <span class="cov8" title="1">{
-        base := filepath.Base(fn)
+func IsFlightIdsArtifactFilename(fn string) bool {
+        <span class="cov8" title="1">base := filepath.Base(fn)
         return strings.HasPrefix(base, flightIdsArtifactFilenamePrefix) &amp;&amp; strings.HasSuffix(base, flightIdsArtifactFilenameSuffix)
-}</span>
+</span>}
 
-func (c *FileAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error) <span class="cov8" title="1">{
-        var fileName string
-        if c.FlightIdsFileName != "" </span><span class="cov8" title="1">{
-                fileName = c.FlightIdsFileName
-        }</span> else<span class="cov8" title="1"> {
-                var queryId string
-                if cutoffTime.IsZero() </span><span class="cov8" title="1">{
-                        queryId = tailNumber
-                }</span> else<span class="cov8" title="1"> {
-                        queryId = fmt.Sprintf("%s_cutoff-%s", tailNumber, cutoffTime.Format("20060102T150405Z0700"))
-                }</span>
+func (c *FileAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error) {
+        <span class="cov8" title="1">var fileName string
+        if c.FlightIdsFileName != "" </span>{
+                <span class="cov8" title="1">fileName = c.FlightIdsFileName
+</span>        } else {
+                <span class="cov8" title="1">var queryId string
+                if cutoffTime.IsZero() </span>{
+                        <span class="cov8" title="1">queryId = tailNumber
+</span>                } else {
+                        <span class="cov8" title="1">queryId = fmt.Sprintf("%s_cutoff-%s", tailNumber, cutoffTime.Format("20060102T150405Z0700"))
+</span>                }
                 <span class="cov8" title="1">fileName = MakeFlightIdsArtifactFilename(queryId)</span>
         }
-        <span class="cov8" title="1">if !IsFlightIdsArtifactFilename(filepath.Base(fileName)) </span><span class="cov8" title="1">{
-                return "", fmt.Errorf("unrecognized flight ids filename(%s)", fileName)
-        }</span>
-        <span class="cov8" title="1">if filepath.Dir(fileName) == "." </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if !IsFlightIdsArtifactFilename(filepath.Base(fileName)) </span>{
+                <span class="cov8" title="1">return "", fmt.Errorf("unrecognized flight ids filename(%s)", fileName)
+</span>        }
+        <span class="cov8" title="1">if filepath.Dir(fileName) == "." </span>{
                 // use the artifacts directory if not specified
-                return filepath.Join(c.ArtifactsDir, fileName), nil
-        }</span>
+                <span class="cov8" title="1">return filepath.Join(c.ArtifactsDir, fileName), nil
+</span>        }
         <span class="cov0" title="0">return fileName, nil</span>
 }
 
-func (c *FileAeroApi) GetTrackForFlightRef(flightId string) string <span class="cov8" title="1">{
-        artifactDir := filepath.Dir(c.FlightIdsFileName)
-        if artifactDir == "." </span><span class="cov8" title="1">{
+func (c *FileAeroApi) GetTrackForFlightRef(flightId string) string {
+        <span class="cov8" title="1">artifactDir := filepath.Dir(c.FlightIdsFileName)
+        if artifactDir == "." </span>{
                 // use the artifacts directory if not specified
-                artifactDir = c.ArtifactsDir
-        }</span>
+                <span class="cov8" title="1">artifactDir = c.ArtifactsDir
+</span>        }
         <span class="cov8" title="1">return filepath.Join(artifactDir, MakeTrackArtifactFilename(flightId))</span>
 }
 </pre>
 		
-		<pre class="file" id="file13" style="display: none">package aeroapi
+		<pre class="file" id="file17" style="display: none">package aeroapi
 
 import (
         "fmt"
@@ -1351,63 +1703,63 @@ type HttpAeroApi struct {
         ApiUrl  string
 }
 
-func (c *HttpAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error) <span class="cov0" title="0">{
-        endpoint := fmt.Sprintf("/flights/%s", tailNumber)
-        if !cutoffTime.IsZero() </span><span class="cov0" title="0">{
-                endpoint += fmt.Sprintf("?&amp;end=%s", cutoffTime.Format(time.RFC3339))
-        }</span>
+func (c *HttpAeroApi) GetFlightIdsRef(tailNumber string, cutoffTime time.Time) (string, error) {
+        <span class="cov0" title="0">endpoint := fmt.Sprintf("/flights/%s", tailNumber)
+        if !cutoffTime.IsZero() </span>{
+                <span class="cov0" title="0">endpoint += fmt.Sprintf("?&amp;end=%s", cutoffTime.Format(time.RFC3339))
+</span>        }
         <span class="cov0" title="0">return endpoint, nil</span>
 }
 
-func (c *HttpAeroApi) GetTrackForFlightRef(flightId string) string <span class="cov0" title="0">{
-        return fmt.Sprintf("/flights/%s/track", flightId)
-}</span>
+func (c *HttpAeroApi) GetTrackForFlightRef(flightId string) string {
+        <span class="cov0" title="0">return fmt.Sprintf("/flights/%s/track", flightId)
+</span>}
 
-func (c *HttpAeroApi) Load(endpoint string) ([]byte, error) <span class="cov8" title="1">{
-        const pathSep = "/"
+func (c *HttpAeroApi) Load(endpoint string) ([]byte, error) {
+        <span class="cov8" title="1">const pathSep = "/"
         requestUrl := fmt.Sprintf("%s%s%s", strings.TrimRight(c.ApiUrl, pathSep), pathSep, strings.TrimLeft(endpoint, pathSep))
-        if c.Verbose </span><span class="cov0" title="0">{
-                log.Printf("INFO: requesting from endpoint(%s)\n", endpoint)
-        }</span>
+        if c.Verbose </span>{
+                <span class="cov0" title="0">log.Printf("INFO: requesting from endpoint(%s)\n", endpoint)
+</span>        }
         <span class="cov8" title="1">req, buildReqErr := http.NewRequest("GET", requestUrl, nil)
-        if buildReqErr != nil </span><span class="cov0" title="0">{
-                return nil, newApiError("create request", requestUrl, buildReqErr)
-        }</span>
+        if buildReqErr != nil </span>{
+                <span class="cov0" title="0">return nil, newApiError("create request", requestUrl, buildReqErr)
+</span>        }
 
         <span class="cov8" title="1">client := &amp;http.Client{}
         req.Header.Set("Accept", "application/json")
         req.Header.Set("x-apikey", c.ApiKey)
         resp, issueReqErr := client.Do(req)
-        if issueReqErr != nil </span><span class="cov0" title="0">{
-                return nil, newApiError("issue request", requestUrl, issueReqErr)
-        }</span>
+        if issueReqErr != nil </span>{
+                <span class="cov0" title="0">return nil, newApiError("issue request", requestUrl, issueReqErr)
+</span>        }
 
-        <span class="cov8" title="1">defer func(body io.ReadCloser) </span><span class="cov8" title="1">{
-                if err := body.Close(); err != nil </span><span class="cov0" title="0">{
-                        log.Printf("WARNING: error closing request body: %v\n", err)
-                }</span>
+        <span class="cov8" title="1">defer func(body io.ReadCloser) </span>{
+                <span class="cov8" title="1">if err := body.Close(); err != nil </span>{
+                        <span class="cov0" title="0">log.Printf("WARNING: error closing request body: %v\n", err)
+</span>                }
         }(resp.Body)
 
-        <span class="cov8" title="1">if resp.StatusCode != http.StatusOK </span><span class="cov8" title="1">{
-                responsePayload, _ := io.ReadAll(resp.Body)
+        <span class="cov8" title="1">if resp.StatusCode != http.StatusOK </span>{
+                <span class="cov8" title="1">responsePayload, _ := io.ReadAll(resp.Body)
                 responseErr := fmt.Errorf("statusCode(%d), status(%s), body(%s)", resp.StatusCode, resp.Status, string(responsePayload))
                 return nil, newApiError("get successful response", requestUrl, responseErr)
-        }</span>
+</span>        }
 
         <span class="cov8" title="1">responsePayload, readResponseBodyErr := io.ReadAll(resp.Body)
-        if readResponseBodyErr != nil </span><span class="cov0" title="0">{
-                return nil, newApiError("read response body", requestUrl, readResponseBodyErr)
-        }</span>
+        if readResponseBodyErr != nil </span>{
+                <span class="cov0" title="0">return nil, newApiError("read response body", requestUrl, readResponseBodyErr)
+</span>        }
 
         <span class="cov8" title="1">return responsePayload, nil</span>
 }
 
-func newApiError(what, where string, err error) error <span class="cov8" title="1">{
-        return fmt.Errorf("couldn't %s for %s: %w", what, where, err)
-}</span>
+func newApiError(what, where string, err error) error {
+        <span class="cov8" title="1">return fmt.Errorf("couldn't %s for %s: %w", what, where, err)
+</span>}
 </pre>
 		
-		<pre class="file" id="file14" style="display: none">package aeroapi
+		<pre class="file" id="file18" style="display: none">package aeroapi
 
 import (
         "log"
@@ -1429,93 +1781,93 @@ type Radians float64
 // GetBankAngle calculates and reports, using a loose heuristic, a reasonable "bank angle"
 // that could be used by a general aviation aircraft to achieve the observed change in heading
 // between one reported position and another.
-func (u *Math) GetBankAngle(fromPosition, toPosition Position) Degrees <span class="cov0" title="0">{
+func (u *Math) GetBankAngle(fromPosition, toPosition Position) Degrees {
 
-        isLeftHandTurn := !isRightHandTurn(fromPosition.Heading, toPosition.Heading)
+        <span class="cov0" title="0">isLeftHandTurn := !isRightHandTurn(fromPosition.Heading, toPosition.Heading)
         deltaH := toPosition.Heading - fromPosition.Heading
-        if isLeftHandTurn </span><span class="cov0" title="0">{
+        if isLeftHandTurn </span>{
                 // turning left so magnitude of heading change is
                 // current heading (larger) less next heading
-                deltaH = -deltaH
-        }</span>
-        <span class="cov0" title="0">if deltaH &lt; 0 </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">deltaH = -deltaH
+</span>        }
+        <span class="cov0" title="0">if deltaH &lt; 0 </span>{
                 // rationalize negative values
-                deltaH += 360
-        }</span>
-        <span class="cov0" title="0">if isLeftHandTurn </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">deltaH += 360
+</span>        }
+        <span class="cov0" title="0">if isLeftHandTurn </span>{
                 // express left hand turns as a negative offset from current heading
-                deltaH = -deltaH
-        }</span>
+                <span class="cov0" title="0">deltaH = -deltaH
+</span>        }
 
         <span class="cov0" title="0">deltaT := toPosition.Timestamp.Sub(fromPosition.Timestamp)
         turnRate := deltaH * f(time.Second) / f(deltaT)
-
+</span>
         // use prior heuristic:
         // see https://github.com/noodnik2/MSFS2020-PilotPathRecorder/blob/8bda00905b8566d103e32d0e76b01941ce066c92/FS2020PlanePath/FlightDataGenerator.cs#L74
-        newRawPlaneBankAngle := ((fromPosition.GsKnots / 10) + 7) * turnRate / 3
+        <span class="cov0" title="0">newRawPlaneBankAngle := ((fromPosition.GsKnots / 10) + 7) * turnRate / 3
         bankAngle := rationalizeBankAngle(Degrees(newRawPlaneBankAngle))
-
-        if u.Debug </span><span class="cov0" title="0">{
-                log.Printf("heading(%f), bank angle(%f), deltaT(%v) deltaH(%f), turnRate(%v), groundspeed(%f)\n",
+</span>
+        <span class="cov0" title="0">if u.Debug </span>{
+                <span class="cov0" title="0">log.Printf("heading(%f), bank angle(%f), deltaT(%v) deltaH(%f), turnRate(%v), groundspeed(%f)\n",
                         fromPosition.Heading, bankAngle, deltaT, deltaH, turnRate, fromPosition.GsKnots)
-        }</span>
+</span>        }
 
         <span class="cov0" title="0">return bankAngle</span>
 }
 
 // GetGeoGsKnots calculates and reports the apparent average ground speed used
 // navigate the straight line distance between two geolocations
-func (u *Math) GetGeoGsKnots(fromPosition, toPosition Position) float64 <span class="cov8" title="1">{
+func (u *Math) GetGeoGsKnots(fromPosition, toPosition Position) float64 {
 
         // get distance
-        const earthRadiusKm = 6371
+        <span class="cov8" title="1">const earthRadiusKm = 6371
         earth := sphere.T{R: earthRadiusKm}
         kilometers := earth.HaversineDistance(
                 kml.Coordinate{Lon: fromPosition.Longitude, Lat: fromPosition.Latitude},
                 kml.Coordinate{Lon: toPosition.Longitude, Lat: toPosition.Latitude})
-
-        const kilometersPerNauticalMile = 1.852
+</span>
+        <span class="cov8" title="1">const kilometersPerNauticalMile = 1.852
         nauticalMiles := kilometers / kilometersPerNauticalMile
-
+</span>
         // get time
-        deltaT := toPosition.Timestamp.Sub(fromPosition.Timestamp)
+        <span class="cov8" title="1">deltaT := toPosition.Timestamp.Sub(fromPosition.Timestamp)
         deltaTHours := f(deltaT) / f(time.Hour)
-
+</span>
         // get ground speed
-        return nauticalMiles / deltaTHours
-}</span>
+        <span class="cov8" title="1">return nauticalMiles / deltaTHours
+</span>}
 
 // GetGeoBearing calculates and reports the apparent compass bearing
 // (0 &lt;= bearing &lt; 360) needed to arrive at a new geolocation
-func (u *Math) GetGeoBearing(fromPosition, toPosition Position) Degrees <span class="cov8" title="1">{
-        var earth sphere.T
+func (u *Math) GetGeoBearing(fromPosition, toPosition Position) Degrees {
+        <span class="cov8" title="1">var earth sphere.T
         initialBearing := earth.InitialBearingTo(
                 kml.Coordinate{Lon: fromPosition.Longitude, Lat: fromPosition.Latitude},
                 kml.Coordinate{Lon: toPosition.Longitude, Lat: toPosition.Latitude})
-        if initialBearing &lt; 0 </span><span class="cov8" title="1">{
-                initialBearing += 360
-        }</span>
+        if initialBearing &lt; 0 </span>{
+                <span class="cov8" title="1">initialBearing += 360
+</span>        }
         <span class="cov8" title="1">return Degrees(math.Mod(initialBearing, 360))</span>
 }
 
-func isRightHandTurn(origHdg, destHdg float64) bool <span class="cov0" title="0">{
-        switchDir := math.Abs(destHdg-origHdg) &gt; 180
+func isRightHandTurn(origHdg, destHdg float64) bool {
+        <span class="cov0" title="0">switchDir := math.Abs(destHdg-origHdg) &gt; 180
         destGreaterThanOrig := destHdg &gt; origHdg
         return destGreaterThanOrig != switchDir
-}</span>
+</span>}
 
-func rationalizeBankAngle(bankAngle Degrees) Degrees <span class="cov0" title="0">{
-        if bankAngle &lt; -60 </span><span class="cov0" title="0">{
-                return -60
-        }</span>
-        <span class="cov0" title="0">if bankAngle &gt; 60 </span><span class="cov0" title="0">{
-                return 60
-        }</span>
+func rationalizeBankAngle(bankAngle Degrees) Degrees {
+        <span class="cov0" title="0">if bankAngle &lt; -60 </span>{
+                <span class="cov0" title="0">return -60
+</span>        }
+        <span class="cov0" title="0">if bankAngle &gt; 60 </span>{
+                <span class="cov0" title="0">return 60
+</span>        }
         <span class="cov0" title="0">return bankAngle</span>
 }
 </pre>
 		
-		<pre class="file" id="file15" style="display: none">package aeroapi
+		<pre class="file" id="file19" style="display: none">package aeroapi
 
 import (
         "fmt"
@@ -1528,21 +1880,21 @@ type MockArtifactRetriever struct {
         RequestedEndpoints []string
 }
 
-func (*MockArtifactRetriever) GetFlightIdsRef(tailNumber string, _ time.Time) (string, error) <span class="cov8" title="1">{
-        return "/fl/" + tailNumber, nil
-}</span>
+func (*MockArtifactRetriever) GetFlightIdsRef(tailNumber string, _ time.Time) (string, error) {
+        <span class="cov8" title="1">return "/fl/" + tailNumber, nil
+</span>}
 
-func (*MockArtifactRetriever) GetTrackForFlightRef(flightId string) string <span class="cov8" title="1">{
-        return fmt.Sprintf("/fli/%s/track", flightId)
-}</span>
+func (*MockArtifactRetriever) GetTrackForFlightRef(flightId string) string {
+        <span class="cov8" title="1">return fmt.Sprintf("/fli/%s/track", flightId)
+</span>}
 
-func (r *MockArtifactRetriever) Load(requestEndpoint string) ([]byte, error) <span class="cov8" title="1">{
-        r.RequestedEndpoints = append(r.RequestedEndpoints, requestEndpoint)
+func (r *MockArtifactRetriever) Load(requestEndpoint string) ([]byte, error) {
+        <span class="cov8" title="1">r.RequestedEndpoints = append(r.RequestedEndpoints, requestEndpoint)
         return r.Contents, r.Err
-}</span>
+</span>}
 </pre>
 		
-		<pre class="file" id="file16" style="display: none">package persistence
+		<pre class="file" id="file20" style="display: none">package persistence
 
 import (
         "log"
@@ -1569,39 +1921,39 @@ type FileLoader struct {
         Reader FileLoaderReader
 }
 
-func (rs *FileSaver) Save(fnRef string, contents []byte) error <span class="cov8" title="1">{
-        return rs.save(os.WriteFile, fnRef, contents)
-}</span>
+func (rs *FileSaver) Save(fnRef string, contents []byte) error {
+        <span class="cov8" title="1">return rs.save(os.WriteFile, fnRef, contents)
+</span>}
 
-func (fl *FileLoader) Load(fnRef string) (contents []byte, err error) <span class="cov8" title="1">{
-        return fl.load(os.ReadFile, fnRef)
-}</span>
+func (fl *FileLoader) Load(fnRef string) (contents []byte, err error) {
+        <span class="cov8" title="1">return fl.load(os.ReadFile, fnRef)
+</span>}
 
 type underWriter func(name string, data []byte, perm os.FileMode) error
 
 type underReader func(name string) ([]byte, error)
 
-func (rs *FileSaver) save(uw underWriter, fnRef string, contents []byte) error <span class="cov8" title="1">{
-        log.Printf("INFO: saving to file(%s)\n", fnRef)
-        if rs.Writer != nil </span><span class="cov8" title="1">{
-                return rs.Writer(fnRef, contents)
-        }</span>
+func (rs *FileSaver) save(uw underWriter, fnRef string, contents []byte) error {
+        <span class="cov8" title="1">log.Printf("INFO: saving to file(%s)\n", fnRef)
+        if rs.Writer != nil </span>{
+                <span class="cov8" title="1">return rs.Writer(fnRef, contents)
+</span>        }
         <span class="cov8" title="1">return uw(fnRef, contents, 0644)</span>
 }
 
-func (fl *FileLoader) load(ur underReader, fnRef string) (contents []byte, err error) <span class="cov8" title="1">{
-        log.Printf("INFO: reading from file(%s)\n", fnRef)
-        if fl.Reader != nil </span><span class="cov8" title="1">{
-                return fl.Reader(fnRef)
-        }</span>
+func (fl *FileLoader) load(ur underReader, fnRef string) (contents []byte, err error) {
+        <span class="cov8" title="1">log.Printf("INFO: reading from file(%s)\n", fnRef)
+        if fl.Reader != nil </span>{
+                <span class="cov8" title="1">return fl.Reader(fnRef)
+</span>        }
         <span class="cov8" title="1">return ur(fnRef)</span>
 }
 </pre>
 		
-		<pre class="file" id="file17" style="display: none">package testfixtures
+		<pre class="file" id="file21" style="display: none">package testfixtures
 
-func NewMockTestAeroApiTrackResponse() string <span class="cov8" title="1">{
-        return `
+func NewMockTestAeroApiTrackResponse() string {
+        <span class="cov8" title="1">return `
 {
   "positions": [
     {
@@ -1816,7 +2168,7 @@ func NewMockTestAeroApiTrackResponse() string <span class="cov8" title="1">{
   ]
 }
 `
-}</span>
+</span>}
 </pre>
 		
 		</div>
